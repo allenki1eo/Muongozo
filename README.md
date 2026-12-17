@@ -2,11 +2,17 @@
 
 A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
+## Phase 3 · Studio
+
+Trainers can demonstrate a procedure in Hanki Desk, edit the Kiswahili and English guidance, rehearse the lesson and release a learner copy. Try **Documents → November 2026 → View receipt**. The recorder accepts only approved transitions in the fictional workspace.
+
+After installing dependencies, run `npm run offline` and open **build/Muongozo-Studio.html** in a full browser. For a hosted pilot, enable the private operator preview below and visit [/dashboard/studio](http://localhost:3000/dashboard/studio). Anyone with a published link can see its active lesson. See [the trainer guide](docs/studio.md) for sharing, restoring and withdrawing lessons.
+
 ## Phase 2 · Live guidance
 
 Open [Hanki Desk](http://localhost:3000/live) after starting the app, or choose **Niongoze kwenye mfumo** in the Academy. Try finding the November receipt, saving a work report draft, or bookmarking an Excel class. The coach follows the controls in a working demonstration portal, recovers from wrong turns and pauses on protected screens. It uses reviewed local instructions and needs no account.
 
-Run `npm run offline` to create both self-contained editions. Open **build/Muongozo-Live.html** for the live guide. See [the walkthrough and host contract](docs/live-guidance.md) before integrating any other site.
+Run `npm run offline` to create all three self-contained editions. Open **build/Muongozo-Live.html** for the live guide. See [the walkthrough and host contract](docs/live-guidance.md) before integrating any other site.
 
 ## Phase 1 · Academy
 
