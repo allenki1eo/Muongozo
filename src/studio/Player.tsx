@@ -11,7 +11,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import Desk from '../live/Desk';
-import { ReadStep } from '../live/Live';
+import { ReadStep } from '../tutor/ReadStep';
+import Tutor from '../tutor/Tutor';
 import { observe, type Status } from '../live/observer';
 import { replay, type Lesson } from './model';
 
@@ -151,6 +152,7 @@ export default function Player({
                 </button>
               )}
             </div>
+            {status && <Tutor lang={lang} host={host} status={status} version={version} />}
           </aside>
           <Desk key={run} host={host} isolated />
         </div>

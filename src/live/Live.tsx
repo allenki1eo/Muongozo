@@ -14,9 +14,9 @@ import {
   Play,
   ShieldCheck,
   X,
-  Volume2,
-  Square,
 } from 'lucide-react';
+import { ReadStep } from '../tutor/ReadStep';
+import Tutor from '../tutor/Tutor';
 import Desk from './Desk';
 import { observe, type Pause as StopReason, type Status } from './observer';
 import { tasks, titles, type Task } from './workflows';
@@ -143,8 +143,8 @@ export default function Live({ academyLink }: { academyLink?: ReactNode }) {
         <h1>{t('Jifunze kwa vitendo', 'Learn by doing')}</h1>
         <p className="mz-sub">
           {t(
-            'Chagua kazi. Nitakuonyesha pa kubonyeza kwenye Hanki Desk.',
-            'Pick a task. I’ll show you where to click in Hanki Desk.',
+            'Uliza swali au chagua kazi. Nitakuonyesha pa kubonyeza kwenye Hanki Desk.',
+            'Ask a question or pick a task. I’ll show you where to click in Hanki Desk.',
           )}
         </p>
         <div className="mz-grid">
@@ -171,6 +171,7 @@ export default function Live({ academyLink }: { academyLink?: ReactNode }) {
                 </button>
               )}
             </div>
+            {!task && ready && <Tutor lang={lang} host={host} status={null} choose={choose} />}
             {!task && (
               <div className="mz-tasks">
                 {tasks.map((id) => {
@@ -259,6 +260,9 @@ export default function Live({ academyLink }: { academyLink?: ReactNode }) {
                 )}
               </div>
             )}
+            {task && status && (
+              <Tutor key={task} lang={lang} host={host} status={status} task={task} choose={choose} />
+            )}
           </aside>
           <Desk host={host} />
         </div>
@@ -276,78 +280,5 @@ export default function Live({ academyLink }: { academyLink?: ReactNode }) {
         <MousePointer2 fill="#6540dc" stroke="white" />
       </div>
     </div>
-  );
-}
-
-// Read only reviewed copy. Changing the step, pausing or leaving stops speech.
-export function ReadStep({ lang, words }: { lang: 'sw' | 'en'; words: string }) {
-  const [state, setState] = useState<'idle' | 'speaking' | 'missing'>('idle');
-  const voice = useRef<SpeechSynthesisUtterance | null>(null);
-  function stop() {
-    if (!voice.current) return;
-    voice.current = null;
-    window.speechSynthesis?.cancel();
-  }
-  useEffect(() => {
-    window.speechSynthesis?.getVoices();
-    return stop;
-  }, []);
-  function read() {
-    if (voice.current) {
-      stop();
-      setState('idle');
-      return;
-    }
-    const synth = window.speechSynthesis;
-    const local = synth
-      ?.getVoices()
-      .find((v) => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === lang);
-    if (!local || typeof window.SpeechSynthesisUtterance !== 'function') {
-      setState('missing');
-      return;
-    }
-    const line = new SpeechSynthesisUtterance(words);
-    line.lang = local.lang;
-    line.voice = local;
-    line.rate = 0.92;
-    line.onend = () => {
-      if (voice.current === line) {
-        voice.current = null;
-        setState('idle');
-      }
-    };
-    line.onerror = () => {
-      if (voice.current === line) {
-        voice.current = null;
-        setState('missing');
-      }
-    };
-    voice.current = line;
-    setState('speaking');
-    synth.speak(line);
-  }
-  return (
-    <>
-      <button data-listen onClick={read}>
-        {state === 'speaking' ? (
-          <>
-            <Square />
-            {lang === 'sw' ? 'Acha' : 'Stop'}
-          </>
-        ) : (
-          <>
-            <Volume2 />
-            {lang === 'sw' ? 'Sikiliza' : 'Listen'}
-          </>
-        )}
-      </button>
-      {state === 'missing' && (
-        <small role="status" className="mz-speech">
-          {lang === 'sw'
-            ? 'Sauti ya Kiswahili haipatikani kwenye kifaa hiki. Soma maelekezo hapo juu.'
-            : 'No local English voice is available. Follow the written guide.'}
-        </small>
-      )}
-    </>
   );
 }
