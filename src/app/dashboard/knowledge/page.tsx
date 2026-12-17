@@ -1,5 +1,6 @@
 'use client';
 
+import { Guide, nextTarget } from './Guide';
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, BookOpen, FileText, HelpCircle, Loader2 } from 'lucide-react';
 
@@ -29,38 +30,76 @@ export default function KnowledgePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ title: '', content: '', type: 'text' as const });
+  const [form, setForm] = useState({ title: '', content: '', type: 'text' as 'text' | 'faq' });
+
+  const [guiding, setGuiding] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const target = nextTarget({
+    saved, saving, open: showForm,
+    titled: !!form.title.trim(), filled: !!form.content.trim(),
+  });
+
+  function cue(id: string) {
+    return guiding && target === id ? { 'data-coach': id, 'aria-describedby': 'guide-copy' } : {};
+  }
 
   async function loadDocs() {
-    const res = await fetch('/api/knowledge');
-    setDocs(await res.json());
-    setLoading(false);
+    try {
+      const res = await fetch('/api/knowledge');
+      if (!res.ok) throw new Error();
+      setDocs(await res.json());
+    } catch {
+      setError('Could not refresh the list. Reload to check your documents.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { loadDocs(); }, []);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
+    if (saving || !form.title.trim() || !form.content.trim()) return;
     setSaving(true);
-    await fetch('/api/knowledge', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setForm({ title: '', content: '', type: 'text' });
-    setShowForm(false);
-    await loadDocs();
-    setSaving(false);
+    setError('');
+    try {
+      const response = await fetch('/api/knowledge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      if (!response.ok || !(await response.json()).id) throw new Error();
+      setSaved(true);
+      setForm({ title: '', content: '', type: 'text' });
+      setShowForm(false);
+      await loadDocs();
+    } catch {
+      setError('Save unconfirmed. Check the list before retrying. Your text is still here.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleDelete(id: string) {
     if (!confirm('Delete this document?')) return;
-    await fetch(`/api/knowledge?id=${id}`, { method: 'DELETE' });
-    setDocs((prev) => prev.filter((d) => d.id !== id));
+    try {
+      const response = await fetch('/api/knowledge?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      if (!response.ok) throw new Error();
+      setDocs(prev => prev.filter(d => d.id !== id));
+      setSaved(false);
+      setError('');
+    } catch {
+      setError('Could not confirm deletion. Reload to check your documents.');
+    }
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
+      {guiding ? <Guide target={target} stop={() => setGuiding(false)} /> :
+        <button className="mb-4 min-h-11 rounded-lg bg-indigo-100 px-4 text-sm font-semibold text-indigo-900"
+          onClick={() => { setSaved(false); setGuiding(true); }}>Niongoze · Guide me</button>}
+      {error && <p role="alert" className="text-red-700 mb-4">{error}</p>}
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Knowledge Base</h1>
@@ -69,11 +108,13 @@ export default function KnowledgePage() {
           </p>
         </div>
         <button
-          onClick={() => setShowForm(!showForm)}
+          {...cue('open')}
+          disabled={saving}
+          onClick={() => { setSaved(false); setShowForm(!showForm); }}
           className="flex items-center gap-2 bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-600 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          Add Document
+          {showForm ? 'Close form' : 'Add Document'}
         </button>
       </div>
 
@@ -85,10 +126,11 @@ export default function KnowledgePage() {
         >
           <h2 className="font-semibold text-gray-900 mb-4">New Document</h2>
           <div className="grid grid-cols-1 gap-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
                 <input
+                  {...cue('title')} aria-label="Title" disabled={saving}
                   required
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
@@ -98,7 +140,7 @@ export default function KnowledgePage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                <select
+                <select aria-label="Type" disabled={saving}
                   value={form.type}
                   onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as 'text' | 'faq' }))}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white"
@@ -111,6 +153,7 @@ export default function KnowledgePage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
               <textarea
+                {...cue('content')} aria-label="Content" disabled={saving}
                 required
                 value={form.content}
                 onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
@@ -122,8 +165,9 @@ export default function KnowledgePage() {
           </div>
           <div className="flex gap-3 mt-4">
             <button
+              {...cue('save')}
               type="submit"
-              disabled={saving}
+              disabled={saving || !form.title.trim() || !form.content.trim()}
               className="flex items-center gap-2 bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-600 disabled:opacity-50"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -131,7 +175,7 @@ export default function KnowledgePage() {
             </button>
             <button
               type="button"
-              onClick={() => setShowForm(false)}
+              disabled={saving} onClick={() => setShowForm(false)}
               className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2"
             >
               Cancel

@@ -1,8 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Organization, ChatContext, ChatMessage } from './types';
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
 export function buildSystemPrompt(
   org: Organization,
   knowledgeContext: string,
@@ -97,6 +95,7 @@ export async function streamChatResponse(
     return { role: m.role, content: m.content };
   });
 
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const stream = await client.messages.stream({
     model: 'claude-sonnet-4-6',
     max_tokens: 1024,

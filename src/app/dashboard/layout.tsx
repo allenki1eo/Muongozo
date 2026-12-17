@@ -5,16 +5,16 @@ const nav = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { href: '/dashboard/knowledge', label: 'Knowledge Base', icon: BookOpen },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
-  { href: '/dashboard/install', label: 'Install Guide', icon: Download },
+  { href: '/dashboard/install', label: 'Share lessons', icon: Download },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div lang="en" className="flex flex-col md:flex-row h-screen bg-gray-50">
       {/* Sidebar */}
-      <aside className="w-56 bg-white border-r border-gray-100 flex flex-col">
-        <div className="p-4 border-b border-gray-100">
+      <aside className="md:w-56 bg-white border-r border-gray-100 flex flex-col">
+        <div className="hidden md:block p-4 border-b border-gray-100">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-xs">
               M
@@ -22,21 +22,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <span className="font-semibold text-gray-900 text-sm">Muongozo</span>
           </Link>
         </div>
-        <nav className="flex-1 p-3 space-y-0.5">
+        <nav className="flex md:block overflow-x-auto flex-1 p-3 md:space-y-0.5">
           {nav.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors"
+              className="flex whitespace-nowrap items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors"
             >
               <Icon className="w-4 h-4 flex-shrink-0" />
               {label}
             </Link>
           ))}
         </nav>
-        <div className="p-3 border-t border-gray-100">
+        <div className="hidden md:block p-3 border-t border-gray-100">
           <Link
-            href="/embed?orgId=demo-org&apiKey=demo-key-change-this"
+            href="/embed"
             target="_blank"
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-brand-600 hover:bg-brand-50 transition-colors font-medium"
           >

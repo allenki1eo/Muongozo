@@ -1,3 +1,4 @@
+import { operatorAccess } from '@/lib/operator';
 import { NextRequest } from 'next/server';
 import { ensureDefaultOrg, getKnowledgeDocs, saveKnowledgeDoc, deleteKnowledgeDoc } from '@/lib/store';
 import { processDocumentContent } from '@/lib/knowledge';
@@ -7,7 +8,9 @@ function getOrgId() {
   return process.env.DEFAULT_ORG_ID || 'demo-org';
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const denied = operatorAccess(req.headers, req.method);
+  if (denied) return denied;
   const orgId = getOrgId();
   const docs = getKnowledgeDocs(orgId).map((d) => ({
     id: d.id,
@@ -21,6 +24,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = operatorAccess(req.headers, req.method);
+  if (denied) return denied;
   const orgId = getOrgId();
   const { title, content, source, type } = await req.json() as {
     title: string;
@@ -45,9 +50,11 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const denied = operatorAccess(req.headers, req.method);
+  if (denied) return denied;
   const orgId = getOrgId();
   const id = new URL(req.url).searchParams.get('id');
-  if (!id) return Response.json({ error: 'id required' }, { status: 400 });
+  if (!id || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) return Response.json({ error: 'id required' }, { status: 400 });
   deleteKnowledgeDoc(orgId, id);
   return Response.json({ ok: true });
 }

@@ -1,25 +1,53 @@
-# Muongozo Browser Extension MVP
+# Muongozo by Hanki
 
-Muongozo is a browser extension MVP that provides step-by-step in-page guidance and a local knowledge base for manuals.
+A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
-## Features
-- Side panel assistant UI
-- Page-context detection (URL/title)
-- Step-by-step guidance rendering
-- Element highlighting
-- Knowledge base page to upload PDF manuals and search extracted text
+## Try Phase 1
 
-## Development
-1. Open `chrome://extensions`
-2. Enable Developer mode
-3. Load unpacked and select this folder
-4. Open extension **Details → Extension options** to access the knowledge base uploader
+Use Node 22 or 24 and npm. From the repository root, run
 
-## Structure
-- `manifest.json` - extension config
-- `src/content.js` - page overlay + guidance logic
-- `src/panel.css` - UI styling
-- `src/workflows.js` - seeded workflow definitions
-- `kb/index.html` - knowledge base UI
-- `kb/kb.js` - PDF extraction + storage + search
-- `kb/kb.css` - knowledge base styles
+```sh
+npm ci
+npm run dev
+```
+
+Open [the Academy](http://localhost:3000). Start with **Utendaji kazi**, follow **Niongoze**, try a wrong answer, and select **Kwa nini?** for the reason behind the step. **Nijaribu** uses a different task and hides the pointer. Portal labels remain in English, as they often do when someone explains software in Kiswahili.
+
+| Practice portal | Guided task | Independent check |
+| --- | --- | --- |
+| Staff | Save a progress draft for books registered | Record lesson plans prepared without submitting |
+| Tax | Find a paid September receipt | Find an October receipt and reject a pending record |
+| Banking | Spot a different recipient | Spot an extra zero and cancel |
+
+All screens and names are fictional. These are examples of skills, not instructions for the live PEPMIS, IDRAS or bank interfaces. There are no actual tax, banking, reporting or identity operations.
+
+### Offline delivery
+
+Run `npm run offline` to build **build/Muongozo-Academy.html**. Open the file in a browser with JavaScript enabled. Its embedded code and styles come from the same sources as the web app. It has no external resources or API calls. The Next.js web page requires a connection for its initial load. Read-aloud uses a compatible local voice when available. The guide always remains visible.
+
+Progress is optional browser storage under `muongozo.academy.v1`. It includes language, selected lesson and mode, step, mistake and hint counts. Use **Futa maendeleo** on a shared device. If the browser blocks storage, progress remains in memory until reload. A local file may receive a different storage area after a move or rename.
+
+## Private operator preview
+
+The server-side demo is off by default. For local development set `MUONGOZO_OPERATOR_PASSWORD` in .env.local to a unique 20–128 character printable ASCII password without spaces, such as the output of `openssl rand -hex 32`. Restart the server and sign in as **operator** at [/dashboard/knowledge](http://localhost:3000/dashboard/knowledge). Use only localhost or a private HTTPS environment. The browser may remember HTTP Basic credentials. Close the private browser session when finished.
+
+Select **Niongoze · Guide me**. The host form exposes only completion flags to its coach. The user controls editing and saving. A failed save leaves the text intact. A successful save writes a real document to the preview server. Use sample content only. A single local filesystem backs this preview, with data under `data/` or `MUONGOZO_DATA_DIR`. This is unsuitable for shared tenancy or ephemeral storage.
+
+The separate [/embed](http://localhost:3000/embed) chat preview requires the operator sign-in and a server-side `ANTHROPIC_API_KEY`. Messages and relevant document snippets go to the provider. Voice input in this private chat is browser-dependent and may use an external recognition service. The Academy and knowledge form guide never need that key.
+
+### Migration from the experimental extension
+
+This changes deployment behaviour. The old README described an earlier version. The dashboard is now under /dashboard, resolving its previous conflict with /. The old public script is preserved as legacy-widget.js outside the served directory. Remove old tags and disable the experimental extension in any test browser. The root manifest, kb/, src/content.js, src/workflows.js and extension/ are reference prototypes only. Do not install them for this pilot. Anonymous API requests, shared widget keys, cross-site embeds and public administrative endpoints are no longer supported. Rotate any previously exposed credentials before reusing an environment. The preview does not confer production approval for live systems.
+
+## Verification
+
+```sh
+npm run typecheck
+npm run lint
+npm run offline
+npm run build
+npx playwright install chromium
+npm test
+```
+
+Alternatively set CHROMIUM_PATH to an installed Chromium executable. Tests use two isolated local production servers on ports 3176 and 3177 with synthetic credentials and temporary documents. No AI provider is contacted. See [the pilot plan](docs/pilot.md) for field checks and subsequent phases.

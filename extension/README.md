@@ -1,3 +1,5 @@
+> Archived during the Hanki pilot. This broad-permission extension is incompatible with the private operator API. Do not install or deploy it. See the root README.
+
 # Muongozo Browser Extension
 
 Works on Chrome, Edge, and any Chromium browser. No code changes needed in your org's apps.
