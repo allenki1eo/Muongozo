@@ -2,6 +2,12 @@
 
 A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
+## Phase 6 · Teach Muongozo
+
+After `npm run offline`, open **build/Muongozo-Connector.html**. Select **Teach Muongozo → Anza kurekodi → Deliveries → View record → Hakiki → Hariri**. Edit the bilingual instructions and select **Jaribu kama mwanafunzi**. Ask **Kwa nini?** during replay. The local preview works offline and resets when you reload.
+
+For a connected pilot, follow the [trainer walkthrough](docs/connectors.md#teach-a-task-by-demonstration). A trainer can demonstrate up to 12 steps in a marked web app. Workplace holds the proposal for review. An administrator publishes the saved draft. Local suggestions work without a key. Optional server-side AI drafts text only. Recheck the guide when the connector reports a changed control.
+
 ## Phase 5 · Workplace and app connectors
 
 Try the [warehouse example](http://localhost:3000/connector-example.html) or open **build/Muongozo-Connector.html** after `npm run offline`. Choose **Anza mazoezi → Deliveries → View record**. The sample works without an account and sends no progress data.

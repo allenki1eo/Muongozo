@@ -10,6 +10,8 @@ export type Step = {
 };
 export type Guide = { name: string; finish: string; steps: Step[] };
 export type Connector = {
+  capture?: Guide;
+  issues?: { step: number; reason: string; candidate?: string }[];
   id: string;
   origin: string;
   app: string;
@@ -42,6 +44,7 @@ export type Ticket = {
 };
 export type Brand = { name: string; color: string };
 export type Workspace = {
+  aiEnabled?: boolean;
   brand: Brand;
   user: Member;
   members: Member[];

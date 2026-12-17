@@ -5,6 +5,11 @@
     root: document.getElementById('workspace'),
     slot: document.getElementById('guide'),
     app: 'inventory-v1',
+    resetPractice() {
+      document.getElementById('open').hidden = false;
+      document.getElementById('record').hidden = true;
+      document.getElementById('workspace').dataset.mzScreen = 'home';
+    },
     guide: {
       name: 'Check stock',
       finish: 'done',

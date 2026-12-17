@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Hanki · Warehouse connector</title>
+    <title>Teach Muongozo · Hanki Warehouse</title>
     <style>
       * {
         box-sizing: border-box;
@@ -210,14 +210,18 @@
             </div>
             <h3>Stock movements</h3>
             <p>Review goods received at the warehouse.</p>
-            <button type="button" data-mz-control="deliveries" id="deliveries">Deliveries →</button>
+            <button type="button" data-mz-control="deliveries" id="deliveries" data-mz-next="list">
+              Deliveries →
+            </button>
           </section>
           <section id="list" hidden>
             <h2>Deliveries</h2>
             <p>Goods received today</p>
             <div class="record row">
               <div><b>Moshi</b><small>GRN-017 · 24 cartons</small></div>
-              <button type="button" id="view" data-mz-control="view">View record</button>
+              <button type="button" id="view" data-mz-control="view" data-mz-next="viewed">
+                View record
+              </button>
             </div>
             <div class="record row">
               <div><b>Arusha</b><small>GRN-018 · 16 cartons</small></div>
@@ -268,8 +272,9 @@
         document.getElementById('mode').textContent = 'Connect using your five-minute code.';
         Muongozo.mount({ ...base, id, server: location.origin });
       } else {
-        document.getElementById('mode').textContent = 'Choose “Anza mazoezi” to start.';
+        document.getElementById('mode').textContent = 'Find the delivery from Moshi.';
         Muongozo.practice({
+          resetPractice: show,
           ...base,
           guide: {
             name: 'Delivery records',

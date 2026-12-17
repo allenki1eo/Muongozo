@@ -1,3 +1,4 @@
+import { suggestedStep } from './teach';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,14 @@ import {
 } from './model';
 
 type Account = Member & { key: string; session?: string; until?: number };
-type Pair = { hash: string; member: string; app: string; expires: number };
+type Pair = {
+  teach?: 'code' | 'session';
+  revision?: number;
+  hash: string;
+  member: string;
+  app: string;
+  expires: number;
+};
 type Attempt = Run & { hash: string; expires: number };
 type Org = {
   id: string;
@@ -175,13 +183,16 @@ function project(org: Org, user: Account): Workspace {
       hints,
     }));
   return {
+    aiEnabled: staff && !!process.env.ANTHROPIC_API_KEY && !!process.env.MUONGOZO_TEACH_MODEL,
     brand: org.brand,
     user: publicMember(user),
     members: (staff ? org.members : [user]).map(publicMember),
     runs,
     apps: staff
       ? org.apps
-      : org.apps.filter((a) => a.enabled && a.live).map((a) => ({ ...a, draft: a.live! })),
+      : org.apps
+          .filter((a) => a.enabled && a.live)
+          .map((a) => ({ ...a, capture: undefined, issues: undefined, draft: a.live! })),
     tickets: org.tickets.filter((t) => staff || t.member === user.id),
   };
 }
@@ -276,23 +287,50 @@ export function workplace(data: Input, cookie?: string) {
       });
       break;
     }
+    case 'teach': {
+      check(staff, deny, 403);
+      check(app, 'Unknown connector.', 404);
+      check(
+        data.revision === app.revision && !app.capture,
+        'Review the existing recording or refresh first.',
+        409,
+      );
+      secret = randomBytes(16).toString('base64url');
+      org.pairs = org.pairs.filter(
+        (p) => p.expires > now && !(p.teach && p.member === user.id && p.app === app.id),
+      );
+      org.pairs.push({
+        hash: hash(secret),
+        member: user.id,
+        app: app.id,
+        expires: now + 300000,
+        teach: 'code',
+        revision: app.revision,
+      });
+      break;
+    }
+    case 'discard':
     case 'draft':
     case 'publish':
     case 'pause': {
-      check(staff && (data.action === 'draft' || admin), deny, 403);
+      check(staff && (data.action === 'draft' || data.action === 'discard' || admin), deny, 403);
       check(app, 'Unknown connector.', 404);
       check(
         app.revision === data.revision,
         'Another tab changed this guide. Refresh before editing.',
         409,
       );
-      if (data.action === 'draft') app.draft = guide(data.guide as Guide);
-      else {
+      if (data.action === 'discard') delete app.capture;
+      else if (data.action === 'draft') {
+        app.draft = guide(data.guide as Guide);
+        if (data.fromCapture === true) delete app.capture;
+      } else {
         if (data.action === 'publish') {
           check(data.approved === true, 'Review both languages first.');
           app.live = guide(app.draft);
           app.enabled = true;
           app.version++;
+          delete app.issues;
         } else app.enabled = false;
         org.pairs = org.pairs.filter((p) => p.app !== app.id);
         org.runs.filter((r) => r.connector === app.id).forEach((r) => (r.expires = 0));
@@ -304,7 +342,7 @@ export function workplace(data: Input, cookie?: string) {
       check(app?.enabled && app.live, 'Connector unavailable.', 404);
       secret = randomBytes(16).toString('base64url');
       org.pairs = org.pairs.filter(
-        (p) => p.expires > now && !(p.member === user.id && p.app === app.id),
+        (p) => p.expires > now && !(p.member === user.id && p.app === app.id && !p.teach),
       );
       org.pairs.push({ hash: hash(secret), member: user.id, app: app.id, expires: now + 5 * 60000 });
       break;
@@ -324,7 +362,16 @@ export function workplace(data: Input, cookie?: string) {
 }
 
 export function allowedOrigin(origin: string) {
-  return !!origin && load().some((o) => o.apps.some((a) => a.enabled && a.origin === origin));
+  return (
+    !!origin &&
+    load().some((o) =>
+      o.apps.some(
+        (a) =>
+          a.origin === origin &&
+          (a.enabled || o.pairs.some((p) => p.teach && p.app === a.id && p.expires > Date.now())),
+      ),
+    )
+  );
 }
 export function bridge(data: Input, origin: string) {
   const orgs = load();
@@ -332,13 +379,71 @@ export function bridge(data: Input, origin: string) {
   const org = orgs.find((o) => o.apps.some((a) => a.id === data.id));
   const app = org?.apps.find((a) => a.id === data.id);
   const denied = 'Pairing expired or unavailable. Request another code.';
-  check(
-    org && app && app.enabled && app.live && app.origin === origin && app.app === data.app,
-    denied,
-    403,
-  );
-  const guide = app.live;
+  check(org && app && app.origin === origin && app.app === data.app, denied, 403);
   const digest = hash(data.token);
+  const teaching = org.pairs.find(
+    (p) => p.app === app.id && p.hash === digest && p.teach && p.expires > now,
+  );
+  if (teaching) {
+    check(
+      org.members.some((m) => m.id === teaching.member && m.active && m.role !== 'learner'),
+      denied,
+      403,
+    );
+    if (data.action === 'end' && teaching.teach === 'session') {
+      org.pairs = org.pairs.filter((p) => p !== teaching);
+      save(orgs);
+      return { ok: true };
+    }
+    check(
+      teaching.revision === app.revision && !app.capture,
+      'Recording conflict. Refresh Workplace.',
+      409,
+    );
+    if (data.action === 'connect' && teaching.teach === 'code') {
+      const token = key();
+      teaching.teach = 'session';
+      teaching.hash = hash(token);
+      teaching.expires = now + 1800000;
+      save(orgs);
+      return { token, teach: true, brand: org.brand };
+    }
+    check(teaching.teach === 'session' && data.action === 'record', denied, 403);
+    const edges = data.edges;
+    check(Array.isArray(edges) && edges.length >= 1 && edges.length <= 12);
+    const seen = new Set<string>();
+    let finish = '';
+    const steps = edges.map((edge) => {
+      check(
+        edge &&
+          typeof edge === 'object' &&
+          Object.keys(edge).every((k) => ['screen', 'target', 'to'].includes(k)),
+      );
+      const screen = identifier(edge?.screen),
+        target = identifier(edge.target),
+        to = identifier(edge.to);
+      check(!finish || finish === screen);
+      seen.add(screen);
+      check(
+        !seen.has(to) &&
+          ![screen, to, target].some((id) =>
+            /(^|-)(private|payment|password|otp|pin|submit|delete|approve|pay|transfer|login)(-|$)/.test(
+              id,
+            ),
+          ),
+        'Unsupported transition.',
+      );
+      finish = to;
+      return suggestedStep(app.app, { screen, target, to });
+    });
+    app.capture = { name: app.draft.name, finish, steps };
+    app.revision++;
+    org.pairs = org.pairs.filter((p) => p !== teaching);
+    save(orgs);
+    return { ok: true };
+  }
+  check(app.enabled && app.live, denied, 403);
+  const guide = app.live;
   if (data.action === 'connect') {
     const pair = org.pairs.find((p) => p.app === app.id && p.hash === digest && p.expires > now);
     check(pair && org.members.some((m) => m.id === pair.member && m.active), denied, 403);
@@ -366,7 +471,16 @@ export function bridge(data: Input, origin: string) {
   );
   check(run && org.members.some((m) => m.id === run.member && m.active), denied, 403);
   check(!run.completed && run.step === data.step, 'Out of sequence.', 409);
-  if (data.action === 'advance') {
+  if (data.action === 'drift') {
+    check(data.reason === 'missing' || data.reason === 'duplicate' || data.reason === 'changed');
+    const candidate = data.candidate ? identifier(data.candidate) : undefined;
+    const issues = (app.issues ??= []);
+    if (!issues.some((i) => i.step === run.step)) {
+      issues.push({ step: run.step, reason: data.reason, candidate });
+      app.revision++;
+    }
+    run.expires = 0;
+  } else if (data.action === 'advance') {
     const step = guide.steps[run.step];
     check(
       step.target === data.target && (guide.steps[run.step + 1]?.screen ?? guide.finish) === data.to,

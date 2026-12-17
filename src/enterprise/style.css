@@ -344,3 +344,28 @@
   background: #fff6e7;
   color: #7a450e;
 }
+.en-teach,
+.en-warning {
+  margin: 16px 0;
+  padding: 18px;
+  border-left: 3px solid var(--accent);
+  background: #f3f1fc;
+}
+.en-warning {
+  background: #fff5df;
+  border-color: #ac630d;
+}
+.en-teach h3 {
+  font-size: 18px;
+  font-weight: 710;
+}
+.en-teach .en-row {
+  margin-top: 12px;
+}
+.en-proposal {
+  border-bottom: 1px solid #d5d5e3;
+  padding: 9px 0;
+}
+.en-teach small {
+  margin: 12px 0;
+}

@@ -120,7 +120,7 @@ export default function Console({ operator = false }: { operator?: boolean }) {
   const [busy, lock] = useState(false);
   const [notice, tell] = useState('');
   const [error, fail] = useState('');
-  const [secret, show] = useState<{ key: string; pair: boolean }>();
+  const [secret, show] = useState<{ key: string; pair: boolean; teach: boolean }>();
   const [tab, open] = useState('Overview');
   const [ready, loaded] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -155,7 +155,8 @@ export default function Console({ operator = false }: { operator?: boolean }) {
       else set(data.state || undefined);
       if (cmd.action === 'login') open(data.state?.user.role === 'learner' ? 'Connectors' : 'Overview');
       if (cmd.action === 'logout') open('Overview');
-      if (data.secret) show({ key: data.secret, pair: cmd.action === 'pair' });
+      if (data.secret)
+        show({ key: data.secret, pair: cmd.action === 'pair', teach: cmd.action === 'teach' });
       else if (!['read', 'list', 'login', 'logout'].includes(String(cmd.action))) tell('Changes saved.');
       return true;
     } catch (e) {
@@ -245,18 +246,25 @@ export default function Console({ operator = false }: { operator?: boolean }) {
             <section className="en-secret">
               <div className="en-row">
                 <b>
-                  {secret.pair
-                    ? 'Single-use pairing code · 5 minutes'
-                    : 'Private member key · shown once'}
+                  {secret.teach
+                    ? 'Single-use training code · 5 minutes'
+                    : secret.pair
+                      ? 'Single-use pairing code · 5 minutes'
+                      : 'Private member key · shown once'}
                 </b>
                 <button onClick={() => show(undefined)}>Dismiss</button>
               </div>
               <p>
-                {secret.pair
-                  ? 'Paste this code into the approved app. Connecting shares step progress and support requests with your organization.'
-                  : 'Give this key privately to the account owner. It grants access at /workplace. Keep it out of the connected app.'}
+                {secret.teach
+                  ? 'Paste this code in the approved app. Choose Start recording and demonstrate the task. Send to Workplace, then refresh here.'
+                  : secret.pair
+                    ? 'Paste this code into the approved app. Connecting shares step progress and support requests with your organization.'
+                    : 'Give this key privately to the account owner. It grants access at /workplace. Keep it out of the connected app.'}
               </p>
-              <CopyText text={secret.key} label={secret.pair ? 'Pairing code' : 'New member key'} />
+              <CopyText
+                text={secret.key}
+                label={secret.teach ? 'Training code' : secret.pair ? 'Pairing code' : 'New member key'}
+              />
             </section>
           )}
         </div>
@@ -610,12 +618,51 @@ function Connectors({ state, send }: { state: Workspace; send: Send }) {
         </Section>
       )}
       {[...state.apps].reverse().map((a) => (
-        <AppCard key={a.id + ':' + a.revision} app={a} role={state.user.role} send={send} />
+        <AppCard
+          key={a.id + ':' + a.revision}
+          app={a}
+          aiEnabled={state.aiEnabled}
+          role={state.user.role}
+          send={send}
+        />
       ))}
     </>
   );
 }
-function AppCard({ app: a, role, send }: { app: Connector; role: Role; send: Send }) {
+function AppCard({
+  app: a,
+  role,
+  send,
+  aiEnabled,
+}: {
+  app: Connector;
+  role: Role;
+  send: Send;
+  aiEnabled?: boolean;
+}) {
+  const editor = useRef<HTMLDetailsElement>(null);
+  const [fromCapture, importing] = useState(false);
+  const [suggestion, suggest] = useState<Guide>();
+  const [failure, report] = useState('');
+  const [waiting, wait] = useState(false);
+  async function askAI() {
+    wait(true);
+    report('');
+    try {
+      const r = await fetch('/workplace/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(command('suggest')),
+      });
+      const data = await r.json();
+      if (!r.ok) throw Error(data.error);
+      suggest(data.proposal);
+    } catch (e) {
+      report(e instanceof Error ? e.message : 'Use the local proposal.');
+    } finally {
+      wait(false);
+    }
+  }
   const [draft, set] = useState<Guide>(a.draft);
   const [approved, approve] = useState(false);
   const demo = a.origin === location.origin && a.app === 'warehouse-v1';
@@ -668,7 +715,111 @@ function AppCard({ app: a, role, send }: { app: Connector; role: Role; send: Sen
       )}
       {staff && (
         <>
-          <details>
+          <div className="en-teach">
+            <h3>Teach Muongozo</h3>
+            {a.capture ? (
+              <>
+                <p>
+                  {a.capture.steps.length} recorded steps ·{' '}
+                  {suggestion ? 'AI text for review' : 'Local bilingual proposal'}. Review the route
+                  before using it. Learners still see only the published guide.
+                </p>
+                {(suggestion ?? a.capture).steps.map((s, i) => (
+                  <div className="en-proposal" key={s.screen}>
+                    <b>
+                      {i + 1}. {s.screen} · {s.target} →{' '}
+                      {a.capture?.steps[i + 1]?.screen ?? a.capture?.finish}
+                    </b>
+                    <div className="en-fields">
+                      <p lang="sw">
+                        {s.sw} {s.whySw}
+                      </p>
+                      <p lang="en">
+                        {s.en} {s.whyEn}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                {aiEnabled ? (
+                  <>
+                    <p>
+                      Optional AI drafting sends only the displayed screen and control IDs to Anthropic.
+                      Check that these contain no personal information.
+                    </p>
+                    <button disabled={waiting} onClick={suggestion ? () => suggest(undefined) : askAI}>
+                      {waiting
+                        ? 'Drafting…'
+                        : suggestion
+                          ? 'Show local text'
+                          : 'Suggest bilingual text with AI'}
+                    </button>
+                  </>
+                ) : (
+                  <small>AI is off. Use the local text or write your own instructions.</small>
+                )}
+                {failure && <p role="alert">{failure}</p>}
+                <div className="en-row">
+                  <button
+                    className="en-primary"
+                    onClick={() => {
+                      if (dirty && !confirm('Replace unsaved changes in the editor?')) return;
+                      set(suggestion ?? a.capture!);
+                      importing(true);
+                      approve(false);
+                      if (editor.current) {
+                        editor.current.open = true;
+                        editor.current.scrollIntoView({ block: 'start' });
+                      }
+                    }}
+                  >
+                    Review in editor
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm('Discard the recording and keep the saved draft?'))
+                        send(command('discard'));
+                    }}
+                  >
+                    Discard recording
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>
+                  Get a training code, connect inside the approved app and demonstrate the task. Send the
+                  steps, then refresh here. The recording stays separate from your draft.
+                </p>
+                <div className="en-row">
+                  <button disabled={dirty} onClick={() => send(command('teach'))}>
+                    Get training code
+                  </button>
+                  {demo && !a.enabled && (
+                    <a target="_blank" rel="noreferrer" href={'/connector-example.html#' + a.id}>
+                      Open warehouse <ArrowRight />
+                    </a>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+          {a.issues?.map((issue) => (
+            <div key={issue.step} className="en-warning">
+              <b>
+                Review needed · Step {issue.step + 1} · {issue.reason}
+              </b>
+              <p>
+                The published control “{a.live?.steps[issue.step]?.target}” could not be verified.{' '}
+                {issue.candidate
+                  ? 'The app suggested “' +
+                    issue.candidate +
+                    '”. Verify this in the host before updating your draft.'
+                  : 'Check the host and record the route again.'}{' '}
+                Publishing a reviewed version clears this warning.
+              </p>
+            </div>
+          ))}
+          <details ref={editor}>
             <summary>Edit bilingual guide · {draft.steps.length} steps</summary>
             <p>
               Use distinct screen IDs and tag only safe buttons. Start with the current screen, then give
@@ -753,8 +904,8 @@ function AppCard({ app: a, role, send }: { app: Connector; role: Role; send: Sen
             </label>
             <button
               className="en-primary"
-              disabled={!dirty}
-              onClick={() => send({ ...command('draft'), guide: draft })}
+              disabled={!dirty && !fromCapture}
+              onClick={() => send({ ...command('draft'), guide: draft, fromCapture })}
             >
               Save draft
             </button>
@@ -772,7 +923,7 @@ function AppCard({ app: a, role, send }: { app: Connector; role: Role; send: Sen
             <button onClick={buildConfig}>Download muongozo-setup.js</button>
             <pre>{`<aside id="guide"></aside>
 <main id="workspace" data-mz-app="${a.app}" data-mz-screen="${draft.steps[0].screen}">
-  <button type="button" data-mz-control="${draft.steps[0].target}">…</button>
+  <button type="button" data-mz-control="${draft.steps[0].target}" data-mz-next="${draft.steps[1]?.screen ?? draft.finish}">…</button>
 </main>`}</pre>
             {draft.steps.map((s, i) => (
               <small className="en-list" key={i}>
@@ -817,12 +968,12 @@ function AppCard({ app: a, role, send }: { app: Connector; role: Role; send: Sen
               <p>Publishing replaces the guide and ends existing pairing codes and sessions.</p>
               <button
                 className="en-primary"
-                disabled={!approved || dirty || !ready}
+                disabled={!approved || dirty || !ready || fromCapture}
                 onClick={() => send({ ...command('publish'), approved })}
               >
                 {!ready
                   ? 'Complete both languages first'
-                  : dirty
+                  : dirty || fromCapture
                     ? 'Save draft first'
                     : 'Publish and enable'}
               </button>

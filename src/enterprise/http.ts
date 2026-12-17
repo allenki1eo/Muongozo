@@ -11,7 +11,7 @@ export async function body(req: Request, remote = false) {
     throw new Rejection('Use the same origin.', 403);
   if (req.headers.get('content-type')?.split(';')[0] !== 'application/json')
     throw new Rejection('Use JSON.', 415);
-  const limit = remote ? 1200 : 50000;
+  const limit = remote ? 3200 : 50000;
   if (Number(req.headers.get('content-length')) > limit) throw new Rejection('Request too large.', 413);
   const text = await req.text();
   if (text.length > limit) throw new Rejection('Request too large.', 413);
