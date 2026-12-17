@@ -2,6 +2,12 @@
 
 A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
+## Phase 5 · Workplace and app connectors
+
+Try the [warehouse example](http://localhost:3000/connector-example.html) or open **build/Muongozo-Connector.html** after `npm run offline`. Choose **Anza mazoezi → Deliveries → View record**. The sample works without an account and sends no progress data.
+
+For a connected pilot, enable the private operator preview below, create an organization under [/dashboard/enterprise](http://localhost:3000/dashboard/enterprise), then use its administrator key at [/workplace](http://localhost:3000/workplace). Open **Connectors** to register an approved website. The [installation guide](docs/connectors.md) includes a separate inventory site, the app contract, onboarding, data boundaries and current limitations. The hosted pilot requires a single persistent Node process. Use fictional data.
+
 ## Phase 4 · Muongozo Intelligence
 
 Open [Live](http://localhost:3000/live) or the offline Live file. Type **Nataka kupata risiti yangu ya mwezi wa Novemba** and press Enter. Choose **Documents**, then deliberately choose **October 2026**. Ask **Kwa nini Novemba?** or **Sioni kitufe**. Use **Nionyeshe** to bring the correct control into view. You decide when to click.
@@ -18,7 +24,7 @@ After installing dependencies, run `npm run offline` and open **build/Muongozo-S
 
 Open [Hanki Desk](http://localhost:3000/live) after starting the app, or choose **Niongoze kwenye mfumo** in the Academy. Try finding the November receipt, saving a work report draft, or bookmarking an Excel class. The coach follows the controls in a working demonstration portal, recovers from wrong turns and pauses on protected screens. It uses reviewed local instructions and needs no account.
 
-Run `npm run offline` to create all three self-contained editions. Open **build/Muongozo-Live.html** for the live guide. See [the walkthrough and host contract](docs/live-guidance.md) before integrating any other site.
+Run `npm run offline` to create the self-contained editions. Open **build/Muongozo-Live.html** for the live guide. See [the walkthrough and host contract](docs/live-guidance.md) before integrating any other site.
 
 ## Phase 1 · Academy
 
@@ -55,7 +61,7 @@ The separate [/embed](http://localhost:3000/embed) chat preview requires the ope
 
 ### Migration from the experimental extension
 
-This changes deployment behaviour. The old README described an earlier version. The dashboard is now under /dashboard, resolving its previous conflict with /. The old public script is preserved as legacy-widget.js outside the served directory. Remove old tags and disable the experimental extension in any test browser. The root manifest, kb/, src/content.js, src/workflows.js and extension/ are reference prototypes only. Do not install them for this pilot. Anonymous API requests, shared widget keys, cross-site embeds and public administrative endpoints are no longer supported. Rotate any previously exposed credentials before reusing an environment. The preview does not confer production approval for live systems.
+This changes deployment behaviour. The old README described an earlier version. The dashboard is now under /dashboard, resolving its previous conflict with /. The old public script is preserved as legacy-widget.js outside the served directory. Remove old tags and disable the experimental extension in any test browser. The root manifest, kb/, src/content.js, src/workflows.js and extension/ are reference prototypes only. Do not install them for this pilot. The operator APIs remain private. The new connector uses a separate, paired bridge. Legacy widget keys and cross-site embeds remain disabled. Rotate any previously exposed credentials before reusing an environment. The preview does not confer production approval for live systems.
 
 ## Verification
 

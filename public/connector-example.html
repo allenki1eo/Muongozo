@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="sw">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hanki · Warehouse connector</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6f8;
+        color: #192744;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      .wrap {
+        width: min(1110px, 93%);
+        margin: auto;
+      }
+      body > header {
+        padding: 19px 0;
+        background: #13233e;
+        color: white;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: -0.4px;
+        font-size: 19px;
+      }
+      .logo svg {
+        width: 31px;
+      }
+      small {
+        font-size: 13px;
+        color: #54617b;
+      }
+      header small {
+        color: #e5edf5;
+      }
+      h1 {
+        letter-spacing: -1.2px;
+        font-size: clamp(25px, 4vw, 38px);
+        margin: 30px 0 4px;
+      }
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+      h2 {
+        letter-spacing: -0.6px;
+      }
+      p {
+        color: #4b5a74;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(310px, 1fr);
+        gap: 24px;
+        align-items: start;
+        margin: 26px 0;
+      }
+      aside {
+        grid-area: 1/2;
+      }
+      main {
+        background: white;
+        border: 1px solid #d9e1ea;
+        min-width: 0;
+      }
+      nav {
+        background: #fbfcfe;
+        padding: 9px 16px;
+        border-bottom: 1px solid #dde4eb;
+      }
+      button {
+        cursor: pointer;
+        font: 600 15px system-ui;
+        background: #046857;
+        color: white;
+        border: 0;
+        padding: 12px 17px;
+        min-height: 44px;
+      }
+      button:focus-visible {
+        outline: 3px solid #e29036;
+      }
+      nav button {
+        color: #203555;
+        background: none;
+        padding: 8px;
+      }
+      section {
+        padding: clamp(16px, 3vw, 30px);
+      }
+      .record {
+        border: 1px solid #d9e1ea;
+        padding: 18px 16px;
+        margin-top: 12px;
+      }
+      .record b {
+        display: block;
+      }
+      .intro {
+        background: #e6f5f0;
+        padding: 20px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .intro svg {
+        max-width: 32%;
+        color: #0b7064;
+      }
+      footer {
+        padding: 0 0 32px;
+      }
+      footer p {
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          margin-top: 16px;
+        }
+        .grid > * {
+          width: 100%;
+        }
+        h1 {
+          margin-top: 14px;
+        }
+        body > header {
+          padding: 10px 0;
+        }
+        .intro svg {
+          display: none;
+        }
+        header small {
+          font-size: 11px;
+        }
+        .logo {
+          font-size: 16px;
+        }
+        .row {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <b class="logo"
+          ><svg viewBox="0 0 32 32" fill="none" stroke="#8ae5ca" stroke-width="2.3">
+            <path d="M3 9 16 2 29 9V23L16 30 3 23Z M3 9 16 16 29 9 M16 16V30 M9.5 5.5 22.5 12.5V19" />
+          </svg>
+          Hanki Warehouse</b
+        ><small>SHINYANGA &nbsp; / &nbsp; DEMO</small>
+      </div>
+    </header>
+    <div class="wrap">
+      <h1>Find a delivery record</h1>
+      <p>Tafuta rekodi ya mzigo kutoka Moshi. <span id="mode"></span></p>
+      <div class="grid">
+        <aside id="guide"></aside>
+        <main id="warehouse" data-mz-app="warehouse-v1" data-mz-screen="home">
+          <nav class="row"><b>Warehouse</b><button type="button" id="private">Private area</button></nav>
+          <section id="home">
+            <div class="intro">
+              <div>
+                <small>RECEIVING DESK</small>
+                <h2>Karibu, Asha</h2>
+                <p>Two deliveries arrived today.</p>
+              </div>
+              <svg
+                width="165"
+                viewBox="0 0 160 95"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M2 76H158M17 72V19H97V72M97 33H123L144 54V72H97M109 42V54H144M31 32V60M46 32V60M61 32V60M76 32V60"
+                />
+                <g fill="#e6f5f0">
+                  <circle cx="42" cy="72" r="11" />
+                  <circle cx="119" cy="72" r="11" />
+                </g>
+              </svg>
+            </div>
+            <h3>Stock movements</h3>
+            <p>Review goods received at the warehouse.</p>
+            <button type="button" data-mz-control="deliveries" id="deliveries">Deliveries →</button>
+          </section>
+          <section id="list" hidden>
+            <h2>Deliveries</h2>
+            <p>Goods received today</p>
+            <div class="record row">
+              <div><b>Moshi</b><small>GRN-017 · 24 cartons</small></div>
+              <button type="button" id="view" data-mz-control="view">View record</button>
+            </div>
+            <div class="record row">
+              <div><b>Arusha</b><small>GRN-018 · 16 cartons</small></div>
+              <small>Awaiting inspection</small>
+            </div>
+          </section>
+          <section id="viewed" hidden>
+            <h2>Delivery from Moshi</h2>
+            <p>GRN-017 · Received at Shinyanga</p>
+            <div class="intro"><b>24 cartons</b>Checked</div>
+            <button id="again" type="button">Overview</button>
+          </section>
+          <section id="locked" hidden>
+            <h2>Private area</h2>
+            <p>Guidance pauses here. No credentials are required.</p>
+            <button type="button" id="back">Return to workspace</button>
+          </section>
+        </main>
+      </div>
+      <footer>
+        <p>
+          Hanki Technologies · Sample data only. The warehouse and the guide run separately. Use “Private
+          area” to try the privacy pause.
+        </p>
+      </footer>
+    </div>
+    <script src="./muongozo.js"></script>
+    <script>
+      const root = document.getElementById('warehouse');
+      function show(screen) {
+        root.querySelectorAll('section').forEach((section) => (section.hidden = section.id !== screen));
+        root.toggleAttribute('data-mz-private', screen === 'locked');
+        document.getElementById('private').hidden = screen === 'locked';
+        root.dataset.mzScreen = screen;
+      }
+      let previous;
+      document.getElementById('deliveries').onclick = () => show('list');
+      document.getElementById('view').onclick = () => show('viewed');
+      document.getElementById('again').onclick = () => show('home');
+      document.getElementById('private').onclick = () => {
+        previous = root.dataset.mzScreen;
+        show('locked');
+      };
+      document.getElementById('back').onclick = () => show(previous);
+      const base = { root, slot: document.getElementById('guide'), app: 'warehouse-v1' };
+      const id = location.hash.slice(1);
+      if (location.protocol !== 'file:' && /^[a-f0-9-]{36}$/.test(id)) {
+        document.getElementById('mode').textContent = 'Connect using your five-minute code.';
+        Muongozo.mount({ ...base, id, server: location.origin });
+      } else {
+        document.getElementById('mode').textContent = 'Choose “Anza mazoezi” to start.';
+        Muongozo.practice({
+          ...base,
+          guide: {
+            name: 'Delivery records',
+            finish: 'viewed',
+            steps: [
+              {
+                screen: 'home',
+                target: 'deliveries',
+                sw: 'Chagua “Deliveries” kuona mizigo iliyopokelewa.',
+                en: 'Choose “Deliveries” to see received goods.',
+                whySw: 'Rekodi za mizigo zinapatikana kwenye orodha hii.',
+                whyEn: 'The delivery list contains the records we need.',
+              },
+              {
+                screen: 'list',
+                target: 'view',
+                sw: 'Chagua “View record” kwenye mzigo wa Moshi.',
+                en: 'Choose “View record” for the delivery from Moshi.',
+                whySw: 'Angalia mji kabla ya kuchagua rekodi.',
+                whyEn: 'Check the town before opening the record.',
+              },
+            ],
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

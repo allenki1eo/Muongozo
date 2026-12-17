@@ -1,0 +1,396 @@
+import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import {
+  colors,
+  sample,
+  type Member,
+  type Brand,
+  type Connector,
+  type Guide,
+  type Run,
+  type Ticket,
+  type Workspace,
+} from './model';
+
+type Account = Member & { key: string; session?: string; until?: number };
+type Pair = { hash: string; member: string; app: string; expires: number };
+type Attempt = Run & { hash: string; expires: number };
+type Org = {
+  id: string;
+  brand: Brand;
+  members: Account[];
+  apps: Connector[];
+  pairs: Pair[];
+  runs: Attempt[];
+  tickets: Ticket[];
+};
+const dir = path.join(process.env.MUONGOZO_DATA_DIR || path.join(process.cwd(), 'data'), 'enterprise');
+const file = path.join(dir, 'organizations.json');
+export class Rejection extends Error {
+  constructor(
+    message: string,
+    public status = 400,
+  ) {
+    super(message);
+  }
+}
+function check(ok: unknown, message = 'Invalid request.', code = 400): asserts ok {
+  if (!ok) throw new Rejection(message, code);
+}
+const key = () => randomBytes(24).toString('base64url');
+const hash = (value: unknown) =>
+  createHash('sha256')
+    .update(typeof value === 'string' ? value : '')
+    .digest('hex');
+function field(value: unknown, max = 80) {
+  check(
+    typeof value === 'string' && value.trim() && value.length <= max && !/[\u0000-\u001f<>]/.test(value),
+    'Check the required text fields.',
+  );
+  return value.trim();
+}
+function identifier(value: unknown) {
+  check(
+    typeof value === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(value),
+    'Use lower-case identifiers, digits and hyphens.',
+  );
+  return value;
+}
+function originOf(value: unknown) {
+  const origin = field(value, 240);
+  try {
+    const url = new URL(origin);
+    check(
+      url.origin === origin &&
+        (url.protocol === 'https:' ||
+          (url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname))),
+    );
+    return origin;
+  } catch {
+    throw new Rejection(
+      'Enter an exact HTTPS origin without a path or trailing slash. Localhost also works for testing.',
+    );
+  }
+}
+function guide(input: Guide) {
+  check(
+    Array.isArray(input?.steps) && input.steps.length > 0 && input.steps.length <= 12,
+    'Use 1 to 12 steps.',
+  );
+  const finish = identifier(input.finish);
+  const seen = new Set([finish]);
+  const steps = input.steps.map((s) => {
+    const screen = identifier(s?.screen);
+    check(!seen.has(screen), 'Every screen and the finish screen must be distinct.');
+    seen.add(screen);
+    return {
+      screen,
+      target: identifier(s.target),
+      sw: field(s.sw, 200),
+      en: field(s.en, 200),
+      whySw: field(s.whySw, 300),
+      whyEn: field(s.whyEn, 300),
+    };
+  });
+  return { name: field(input.name), steps, finish };
+}
+function load(): Org[] {
+  check(/^[!-~]{20,128}$/.test(process.env.MUONGOZO_OPERATOR_PASSWORD ?? ''), 'Pilot disabled.', 404);
+  if (!existsSync(file)) return [];
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+// One persistent server process. Each command evaluates and commits synchronously.
+function save(orgs: Org[]) {
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const temp = path.join(dir, randomUUID() + '.tmp');
+  writeFileSync(temp, JSON.stringify(orgs), { flag: 'wx', mode: 0o600 });
+  renameSync(temp, file);
+}
+function account(label: unknown, role: unknown) {
+  check(role === 'admin' || role === 'trainer' || role === 'learner');
+  const code = key();
+  const user: Account = {
+    id: randomUUID(),
+    label: field(label, 40),
+    role,
+    active: true,
+    key: hash(code),
+  };
+  return { user, code };
+}
+function brand(name: unknown, color: unknown): Brand {
+  check(typeof color === 'string' && colors.includes(color));
+  return { name: field(name, 60), color };
+}
+type Input = Record<string, unknown>;
+export function provision(data: Input) {
+  const orgs = load();
+  let secret;
+  if (data.action === 'create') {
+    const label = brand(data.name, data.color);
+    check(
+      !orgs.some((o) => o.brand.name.toLowerCase() === label.name.toLowerCase()),
+      'Name already in use.',
+    );
+    const { user, code } = account(data.admin, 'admin');
+    secret = code;
+    orgs.push({
+      id: randomUUID(),
+      brand: label,
+      members: [user],
+      apps: [],
+      runs: [],
+      tickets: [],
+      pairs: [],
+    });
+    save(orgs);
+  } else check(data.action === 'list');
+  return {
+    secret,
+    organizations: orgs.map((o) => ({
+      name: o.brand.name,
+      members: o.members.filter((m) => m.active).length,
+      apps: o.apps.length,
+    })),
+  };
+}
+function publicMember({ id, label, role, active }: Account): Member {
+  return { id, label, role, active };
+}
+function project(org: Org, user: Account): Workspace {
+  const staff = user.role !== 'learner';
+  const runs = org.runs
+    .filter((r) => staff || r.member === user.id)
+    .map(({ id, member, connector, name, version, started, completed, step, total, hints }) => ({
+      id,
+      member,
+      connector,
+      name,
+      version,
+      started,
+      completed,
+      step,
+      total,
+      hints,
+    }));
+  return {
+    brand: org.brand,
+    user: publicMember(user),
+    members: (staff ? org.members : [user]).map(publicMember),
+    runs,
+    apps: staff
+      ? org.apps
+      : org.apps.filter((a) => a.enabled && a.live).map((a) => ({ ...a, draft: a.live! })),
+    tickets: org.tickets.filter((t) => staff || t.member === user.id),
+  };
+}
+function invalidate(member: Account, org: Org) {
+  delete member.session;
+  delete member.until;
+  org.pairs = org.pairs.filter((p) => p.member !== member.id);
+  org.runs.filter((r) => r.member === member.id).forEach((r) => (r.expires = 0));
+}
+export function workplace(data: Input, cookie?: string) {
+  const orgs = load();
+  const login = data.action === 'login';
+  const digest = hash(login ? data.code : cookie);
+  const now = Date.now();
+  const match = (m: Account) =>
+    m.active && (login ? m.key === digest : m.session === digest && (m.until ?? 0) > now);
+  const org = orgs.find((o) => o.members.some(match));
+  const user = org?.members.find(match);
+  check(org && user, 'Sign in with a valid member key.', 401);
+  const admin = user.role === 'admin';
+  const staff = user.role !== 'learner';
+  const deny = 'This action requires a different role.';
+  let session: string | undefined;
+  let secret: string | undefined;
+  const app = org.apps.find((a) => a.id === data.id);
+  switch (data.action) {
+    case 'login':
+      invalidate(user, org);
+      session = key();
+      user.session = hash(session);
+      user.until = now + 8 * 3600000;
+      break;
+    case 'logout':
+      invalidate(user, org);
+      save(orgs);
+      return { session: '', state: null };
+    case 'read':
+      return { state: project(org, user) };
+    case 'brand':
+      check(admin, deny, 403);
+      org.brand = brand(data.name, data.color);
+      break;
+    case 'member': {
+      check(admin, deny, 403);
+      const { user: member, code } = account(data.label, data.role);
+      check(
+        !org.members.some((m) => m.active && m.label.toLowerCase() === member.label.toLowerCase()),
+        'Choose a unique member label.',
+      );
+      org.members.push(member);
+      secret = code;
+      break;
+    }
+    case 'disable':
+    case 'rotate': {
+      check(admin, deny, 403);
+      const member = org.members.find((m) => m.id === data.id && m.active);
+      check(member && member !== user, 'Select another active member.');
+      invalidate(member, org);
+      if (data.action === 'disable') member.active = false;
+      else {
+        secret = key();
+        member.key = hash(secret);
+      }
+      break;
+    }
+    case 'register': {
+      check(admin, deny, 403);
+      const origin = originOf(data.origin),
+        contract = identifier(data.app);
+      check(
+        !org.apps.some((a) => a.origin === origin && a.app === contract),
+        'This app version already exists for this origin.',
+      );
+      const draft =
+        contract === 'warehouse-v1'
+          ? sample
+          : {
+              name: field(data.name),
+              finish: 'done',
+              steps: [{ screen: 'home', target: 'open', sw: '', en: '', whySw: '', whyEn: '' }],
+            };
+      org.apps.push({
+        id: randomUUID(),
+        origin,
+        app: contract,
+        draft,
+        revision: 1,
+        version: 0,
+        enabled: false,
+        live: null,
+      });
+      break;
+    }
+    case 'draft':
+    case 'publish':
+    case 'pause': {
+      check(staff && (data.action === 'draft' || admin), deny, 403);
+      check(app, 'Unknown connector.', 404);
+      check(
+        app.revision === data.revision,
+        'Another tab changed this guide. Refresh before editing.',
+        409,
+      );
+      if (data.action === 'draft') app.draft = guide(data.guide as Guide);
+      else {
+        if (data.action === 'publish') {
+          check(data.approved === true, 'Review both languages first.');
+          app.live = guide(app.draft);
+          app.enabled = true;
+          app.version++;
+        } else app.enabled = false;
+        org.pairs = org.pairs.filter((p) => p.app !== app.id);
+        org.runs.filter((r) => r.connector === app.id).forEach((r) => (r.expires = 0));
+      }
+      app.revision++;
+      break;
+    }
+    case 'pair': {
+      check(app?.enabled && app.live, 'Connector unavailable.', 404);
+      secret = randomBytes(16).toString('base64url');
+      org.pairs = org.pairs.filter(
+        (p) => p.expires > now && !(p.member === user.id && p.app === app.id),
+      );
+      org.pairs.push({ hash: hash(secret), member: user.id, app: app.id, expires: now + 5 * 60000 });
+      break;
+    }
+    case 'resolve': {
+      check(staff, deny, 403);
+      const ticket = org.tickets.find((t) => t.id === data.id && !t.resolved);
+      check(ticket, 'Open ticket not found.', 404);
+      ticket.resolved = now;
+      break;
+    }
+    default:
+      throw new Rejection('Unknown action.');
+  }
+  save(orgs);
+  return { session, secret, state: project(org, user) };
+}
+
+export function allowedOrigin(origin: string) {
+  return !!origin && load().some((o) => o.apps.some((a) => a.enabled && a.origin === origin));
+}
+export function bridge(data: Input, origin: string) {
+  const orgs = load();
+  const now = Date.now();
+  const org = orgs.find((o) => o.apps.some((a) => a.id === data.id));
+  const app = org?.apps.find((a) => a.id === data.id);
+  const denied = 'Pairing expired or unavailable. Request another code.';
+  check(
+    org && app && app.enabled && app.live && app.origin === origin && app.app === data.app,
+    denied,
+    403,
+  );
+  const guide = app.live;
+  const digest = hash(data.token);
+  if (data.action === 'connect') {
+    const pair = org.pairs.find((p) => p.app === app.id && p.hash === digest && p.expires > now);
+    check(pair && org.members.some((m) => m.id === pair.member && m.active), denied, 403);
+    org.pairs = org.pairs.filter((p) => p !== pair);
+    const token = key();
+    org.runs.push({
+      id: randomUUID(),
+      member: pair.member,
+      connector: app.id,
+      name: guide.name,
+      version: app.version,
+      started: now,
+      completed: null,
+      step: 0,
+      total: guide.steps.length,
+      hints: [],
+      hash: hash(token),
+      expires: now + 30 * 60000,
+    });
+    save(orgs);
+    return { token, guide, brand: org.brand };
+  }
+  const run = org.runs.find(
+    (r) => r.connector === app.id && r.hash === digest && r.version === app.version && r.expires > now,
+  );
+  check(run && org.members.some((m) => m.id === run.member && m.active), denied, 403);
+  check(!run.completed && run.step === data.step, 'Out of sequence.', 409);
+  if (data.action === 'advance') {
+    const step = guide.steps[run.step];
+    check(
+      step.target === data.target && (guide.steps[run.step + 1]?.screen ?? guide.finish) === data.to,
+      'Unexpected transition.',
+      409,
+    );
+    run.step++;
+    if (run.step === run.total) run.completed = now;
+  } else if (data.action === 'hint') {
+    if (!run.hints.includes(run.step)) run.hints.push(run.step);
+  } else if (data.action === 'help') {
+    if (!org.tickets.some((t) => t.run === run.id && t.step === run.step && !t.resolved)) {
+      org.tickets.push({
+        id: randomUUID(),
+        run: run.id,
+        member: run.member,
+        name: run.name,
+        step: run.step,
+        created: now,
+        resolved: null,
+      });
+    }
+  } else if (data.action === 'end') run.expires = 0;
+  else throw new Rejection('Unknown event.');
+  save(orgs);
+  return { ok: true };
+}

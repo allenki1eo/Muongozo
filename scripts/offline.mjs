@@ -42,3 +42,4 @@ await bundle('Academy', 'academy/Academy', ['academy']);
 await bundle('Live', 'live/Live', ['live']);
 const learner = await bundle('Player', 'studio/Player', ['live', 'studio']);
 await bundle('Studio', 'studio/Studio', ['live', 'studio'], learner);
+await import('./connector.mjs');
