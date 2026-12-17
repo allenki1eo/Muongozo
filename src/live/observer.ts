@@ -1,4 +1,4 @@
-import { isScreen, plan, type Plan, type Task } from './workflows';
+import { isScreen, plan, type Plan, type Screen, type Task } from './workflows';
 
 export type Pause = 'private' | 'unsupported' | 'missing' | 'ambiguous' | 'blocked' | 'manual';
 export type Status = Plan | { kind: 'paused'; reason: Pause };
@@ -15,14 +15,18 @@ const sensitive = [
 
 // The host mounts this adapter explicitly in the approved portal. Never read
 // form values, text, URLs with queries, or arbitrary page content.
-export function inspect(root: HTMLElement, task: Task): { status: Status; control?: HTMLButtonElement } {
+export type Resolver = (screen: Exclude<Screen, 'private'>) => Plan;
+export function inspect(
+  root: HTMLElement,
+  task: Task | Resolver,
+): { status: Status; control?: HTMLButtonElement } {
   const pause = (reason: Pause) => ({ status: { kind: 'paused' as const, reason } });
   if (!root.isConnected || root.dataset.mzPortal !== portalId) return pause('unsupported');
   const screen = root.dataset.mzScreen;
   if (!isScreen(screen)) return pause('unsupported');
   if (screen === 'private' || root.matches(sensitive) || root.querySelector(sensitive))
     return pause('private');
-  const status = plan(task, screen);
+  const status = typeof task === 'function' ? task(screen) : plan(task, screen);
   if (status.kind === 'done') return { status };
   const matches = Array.from(root.querySelectorAll('[data-mz-id]')).filter(
     (node) => node.getAttribute('data-mz-id') === status.step.target,
@@ -54,7 +58,7 @@ export function inspect(root: HTMLElement, task: Task): { status: Status; contro
 export function observe(
   root: HTMLElement,
   pointer: HTMLElement,
-  task: Task,
+  task: Task | Resolver,
   publish: (s: Status) => void,
   coach: HTMLElement | null = null,
 ) {

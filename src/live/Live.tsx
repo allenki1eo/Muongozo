@@ -280,7 +280,7 @@ export default function Live({ academyLink }: { academyLink?: ReactNode }) {
 }
 
 // Read only reviewed copy. Changing the step, pausing or leaving stops speech.
-function ReadStep({ lang, words }: { lang: 'sw' | 'en'; words: string }) {
+export function ReadStep({ lang, words }: { lang: 'sw' | 'en'; words: string }) {
   const [state, setState] = useState<'idle' | 'speaking' | 'missing'>('idle');
   const voice = useRef<SpeechSynthesisUtterance | null>(null);
   function stop() {

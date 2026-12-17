@@ -52,23 +52,31 @@ function loadDesk() {
 
 // A usable host even without a coach. Only the view ID and specifically tagged
 // controls are exported. The guide has no access to the host's state setters.
-export default function Desk({ host }: { host: RefObject<HTMLElement> }) {
-  const [data, setData] = useState(initial);
+export default function Desk({
+  host,
+  isolated = false,
+  start = 'home',
+}: {
+  host: RefObject<HTMLElement>;
+  isolated?: boolean;
+  start?: Screen;
+}) {
+  const [data, setData] = useState({ ...initial, page: start });
   const [ready, setReady] = useState(false);
   const prior = useRef<Screen>('home');
   const { page, saved, bookmark } = data;
   useEffect(() => {
-    setData(loadDesk());
+    if (!isolated) setData(loadDesk());
     setReady(true);
-  }, []);
+  }, [isolated]);
   useEffect(() => {
-    if (ready)
+    if (ready && !isolated)
       try {
         sessionStorage.setItem(storageKey, JSON.stringify(data));
       } catch {
         /* session memory only */
       }
-  }, [data, ready]);
+  }, [data, ready, isolated]);
   function go(next: Screen) {
     if (next === 'private') prior.current = page;
     setData({ ...data, page: next });
@@ -130,7 +138,7 @@ export default function Desk({ host }: { host: RefObject<HTMLElement> }) {
             </div>
             <h3>Quick access</h3>
             <div className="desk-rows">
-              <button type="button" onClick={() => go('work')}>
+              <button type="button" data-mz-id="quick-work" onClick={() => go('work')}>
                 <span>
                   <Boxes />
                 </span>
@@ -140,7 +148,7 @@ export default function Desk({ host }: { host: RefObject<HTMLElement> }) {
                 </div>
                 <ChevronRight />
               </button>
-              <button type="button" onClick={() => go('files')}>
+              <button type="button" data-mz-id="quick-files" onClick={() => go('files')}>
                 <span>
                   <Folder />
                 </span>
@@ -150,7 +158,7 @@ export default function Desk({ host }: { host: RefObject<HTMLElement> }) {
                 </div>
                 <ChevronRight />
               </button>
-              <button type="button" onClick={() => go('courses')}>
+              <button type="button" data-mz-id="quick-courses" onClick={() => go('courses')}>
                 <span>
                   <GraduationCap />
                 </span>
