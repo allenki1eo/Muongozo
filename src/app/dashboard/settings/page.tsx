@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Save, Copy, Check } from 'lucide-react';
+import { Loader2, Save, Check } from 'lucide-react';
 
 interface OrgSettings {
   name: string;
@@ -10,7 +10,6 @@ interface OrgSettings {
   primaryColor: string;
   widgetPosition: 'bottom-right' | 'bottom-left';
   welcomeMessage: string;
-  apiKey: string;
   smartTriggers: {
     inactivity: boolean;
     inactivityDelay: number;
@@ -23,8 +22,6 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<OrgSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState(false);
-
   useEffect(() => {
     fetch('/api/settings').then((r) => r.json()).then(setSettings);
   }, []);
@@ -40,14 +37,6 @@ export default function SettingsPage() {
     setSaving(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
-  }
-
-  function copyKey() {
-    if (settings?.apiKey) {
-      navigator.clipboard.writeText(settings.apiKey);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
   }
 
   if (!settings) {
@@ -195,27 +184,6 @@ export default function SettingsPage() {
                 />
               </div>
             )}
-          </div>
-        </section>
-
-        {/* API Key */}
-        <section className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="font-semibold text-gray-900 mb-1">Widget API Key</h2>
-          <p className="text-xs text-gray-500 mb-3">
-            Use this in your embed snippet. Keep it out of public git repos.
-          </p>
-          <div className="flex gap-2">
-            <code className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono text-gray-700 truncate">
-              {settings.apiKey}
-            </code>
-            <button
-              type="button"
-              onClick={copyKey}
-              className="flex items-center gap-1.5 border border-gray-200 px-3 py-2 rounded-lg text-sm hover:bg-gray-50 transition-colors"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
           </div>
         </section>
 

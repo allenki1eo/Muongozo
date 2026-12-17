@@ -144,44 +144,28 @@ function MessageBubble({
 }
 
 export default function EmbedWidget() {
-  const [orgId, setOrgId] = useState('');
-  const [apiKey, setApiKey] = useState('');
   const [sessionId, setSessionId] = useState('');
-  const [assistantName, setAssistantName] = useState('Aria');
+  const [assistantName, setAssistantName] = useState('Muongozo');
   const [primaryColor, setPrimaryColor] = useState('#6366f1');
-  const [welcomeMessage, setWelcomeMessage] = useState("Hi! I'm your AI guide. How can I help?");
+  const [welcomeMessage, setWelcomeMessage] = useState("Private AI preview. Only use fictional examples.");
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [pageCtx, setPageCtx] = useState<PageContext>({});
-  const [screenshotData, setScreenshotData] = useState<string | null>(null);
-
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const historyRef = useRef<{ role: 'user' | 'assistant'; content: string }[]>([]);
 
-  // Parse URL params
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    setOrgId(p.get('orgId') || '');
-    setApiKey(p.get('apiKey') || '');
-    setSessionId(p.get('sessionId') || crypto.randomUUID());
-
-    // Fetch org settings for branding
-    const oid = p.get('orgId');
-    if (oid) {
-      fetch(`/api/settings`)
-        .then((r) => r.json())
-        .then((s) => {
-          if (s.assistantName) setAssistantName(s.assistantName);
-          if (s.primaryColor) setPrimaryColor(s.primaryColor);
-          if (s.welcomeMessage) setWelcomeMessage(s.welcomeMessage);
-        })
-        .catch(() => {});
-    }
+    setSessionId(crypto.randomUUID());
+    fetch('/api/settings').then(r => r.json()).then(s => {
+      if (s.assistantName) setAssistantName(s.assistantName);
+      if (s.primaryColor) setPrimaryColor(s.primaryColor);
+      if (s.welcomeMessage) setWelcomeMessage(s.welcomeMessage);
+    }).catch(() => {});
   }, []);
 
   // Show welcome message
@@ -199,7 +183,7 @@ export default function EmbedWidget() {
   // Listen to parent messages
   useEffect(() => {
     function onMessage(e: MessageEvent) {
-      if (!e.data || e.data.source !== 'muongozo-parent') return;
+      if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.source !== 'muongozo-parent') return;
       const { type } = e.data;
       if (type === 'PAGE_CONTEXT') {
         setPageCtx({
@@ -221,8 +205,6 @@ export default function EmbedWidget() {
             ]);
           }
         }
-      } else if (type === 'SCREENSHOT_RESPONSE') {
-        setScreenshotData(e.data.screenshot);
       }
     }
     window.addEventListener('message', onMessage);
@@ -234,12 +216,12 @@ export default function EmbedWidget() {
   }, [messages]);
 
   function postToParent(msg: object) {
-    window.parent.postMessage({ ...msg, source: 'muongozo-widget' }, '*');
+    window.parent.postMessage({ ...msg, source: 'muongozo-widget' }, location.origin);
   }
 
   const sendMessage = useCallback(
     async (text: string) => {
-      if (!text.trim() || isStreaming || !orgId || !apiKey) return;
+      if (!text.trim() || isStreaming) return;
 
       const userMsg: Message = { id: crypto.randomUUID(), role: 'user', text };
       const pendingId = crypto.randomUUID();
@@ -250,38 +232,34 @@ export default function EmbedWidget() {
       setInput('');
       setIsStreaming(true);
 
-      // Request screenshot from parent
-      postToParent({ type: 'SCREENSHOT_REQUEST' });
-      await new Promise((r) => setTimeout(r, 300));
-
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-Org-Id': orgId,
-            'X-Api-Key': apiKey,
           },
           body: JSON.stringify({
             messages: historyRef.current,
             sessionId,
             context: {
               ...pageCtx,
-              screenshot: screenshotData || undefined,
             },
           }),
         });
 
-        if (!res.ok || !res.body) throw new Error('Request failed');
+        if (!res.ok || !res.body) throw new Error(res.status === 503 ? 'Private AI preview needs an Anthropic key.' : 'Request failed');
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let fullText = '';
 
+        let buffer = '';
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          const lines = decoder.decode(value).split('\n');
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
           for (const line of lines) {
             if (!line.startsWith('data: ')) continue;
             const data = line.slice(6);
@@ -298,8 +276,8 @@ export default function EmbedWidget() {
                   )
                 );
               }
-            } catch {
-              // ignore parse errors on partial chunks
+            } catch (error) {
+              if (!(error instanceof SyntaxError)) throw error;
             }
           }
         }
@@ -316,11 +294,10 @@ export default function EmbedWidget() {
         );
       } finally {
         setIsStreaming(false);
-        setScreenshotData(null);
         inputRef.current?.focus();
       }
     },
-    [isStreaming, orgId, apiKey, sessionId, pageCtx, screenshotData]
+    [isStreaming, sessionId, pageCtx]
   );
 
   function handleHighlight(selector: string, label: string) {
@@ -335,7 +312,8 @@ export default function EmbedWidget() {
   }
 
   function handleClose() {
-    postToParent({ type: 'CLOSE' });
+    if (window.parent === window) window.location.assign('/dashboard');
+    else postToParent({ type: 'CLOSE' });
   }
 
   function toggleVoice() {
@@ -348,11 +326,11 @@ export default function EmbedWidget() {
       setIsListening(false);
       return;
     }
-    const SpeechRecognition =
+    const Recognition =
       (window as typeof window & { SpeechRecognition?: typeof window.SpeechRecognition }).SpeechRecognition ||
       (window as typeof window & { webkitSpeechRecognition?: typeof window.SpeechRecognition }).webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
-    const rec = new SpeechRecognition();
+    if (!Recognition) return;
+    const rec = new Recognition();
     rec.continuous = false;
     rec.interimResults = false;
     rec.onresult = (e: SpeechRecognitionEvent) => {

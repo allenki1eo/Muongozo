@@ -26,9 +26,6 @@ export default function DashboardPage() {
   }
   const maxCount = Math.max(...days.map((d) => dailyMap[d] || 0), 1);
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const embedCode = `<script src="${appUrl}/muongozo.js" data-org-id="${org.id}" data-api-key="${org.apiKey}" async></script>`;
-
   const stats = [
     { label: 'Messages (7d)', value: totalMessages, icon: MessageSquare, color: 'text-blue-600 bg-blue-50' },
     { label: 'Widget Opens (7d)', value: widgetOpens, icon: MousePointer2, color: 'text-purple-600 bg-purple-50' },
@@ -82,16 +79,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Embed snippet */}
-        <div className="bg-white rounded-xl p-6 border border-gray-100">
-          <h2 className="font-semibold text-gray-900 mb-3">Your embed snippet</h2>
-          <p className="text-xs text-gray-500 mb-3">
-            Drop this in your app&apos;s HTML — just before the closing{' '}
-            <code className="bg-gray-100 px-1 rounded">&lt;/body&gt;</code> tag.
-          </p>
-          <pre className="bg-gray-900 text-green-400 text-xs p-4 rounded-lg overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-            {embedCode}
-          </pre>
+        <div className="bg-white rounded-xl p-6">
+          <h2 className="font-semibold">Private preview</h2>
+          <p className="mt-3 text-gray-600">These statistics cover the operator preview only. Public lessons stay on the learner’s device.</p>
         </div>
       </div>
     </div>

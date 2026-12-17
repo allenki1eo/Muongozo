@@ -9,3 +9,9 @@
 html {
   scroll-behavior: smooth;
 }
+
+[data-coach] {
+  outline: 3px solid #5533d3 !important;
+  outline-offset: 4px;
+  scroll-margin: 9rem;
+}
