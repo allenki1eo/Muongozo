@@ -2,6 +2,12 @@
 
 A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
+## Phase 4 · Muongozo Intelligence
+
+Open [Live](http://localhost:3000/live) or the offline Live file. Type **Nataka kupata risiti yangu ya mwezi wa Novemba** and press Enter. Choose **Documents**, then deliberately choose **October 2026**. Ask **Kwa nini Novemba?** or **Sioni kitufe**. Use **Nionyeshe** to bring the correct control into view. You decide when to click.
+
+A local phrase matcher recognises the three built-in tasks and retrieves reviewed explanations. Studio previews, hosted lessons and new learner exports also accept questions about their current step. No AI key is required. Speech input is optional and needs local browser support. [Try the acceptance checks and read about limitations](docs/intelligence.md).
+
 ## Phase 3 · Studio
 
 Trainers can demonstrate a procedure in Hanki Desk, edit the Kiswahili and English guidance, rehearse the lesson and release a learner copy. Try **Documents → November 2026 → View receipt**. The recorder accepts only approved transitions in the fictional workspace.

@@ -744,3 +744,182 @@
     display: none;
   }
 }
+
+/* The tutor lives beside the host and never covers a workspace control. */
+.mt-tutor {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #d6cef4;
+  color: #2b2152;
+  min-width: 0;
+}
+.mt-tutor.mt-start {
+  padding: 0;
+  border: 0;
+}
+.mt-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  border-radius: 13px;
+  border: 1px solid #afa0e5;
+  box-shadow: 0 2px 5px #422ca006;
+  background: white;
+  padding: 4px;
+}
+.mt-input:focus-within {
+  border-color: #6540dc;
+  box-shadow: 0 0 0 3px #6540dc20;
+}
+.mt-input input {
+  padding: 9px 6px;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: 0;
+}
+.mt-input input::placeholder {
+  color: #626781;
+  opacity: 1;
+  font-size: 14px;
+}
+.mt-tutor .mt-send,
+.mt-tutor .mt-send:hover:not(:disabled) {
+  color: #fff;
+  background: var(--purple);
+}
+.mt-tutor .mt-send:hover:not(:disabled) {
+  background: #4126a3;
+}
+.mt-tutor .mt-mic {
+  color: var(--purple);
+  padding: 8px;
+}
+.mt-tutor .mt-mic[aria-pressed='true'] {
+  color: #902530;
+  background: #ffeded;
+}
+.mt-voice {
+  grid-column: 1/-1;
+  grid-row: 2;
+  padding: 6px 9px;
+  color: var(--muted);
+}
+.mt-links,
+.mt-heading,
+.mt-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mt-links small,
+.mt-privacy {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #514873;
+}
+.mt-privacy {
+  display: block;
+  margin-top: 12px;
+}
+.mt-tutor .mt-links button {
+  padding: 5px 0;
+  color: #473291;
+  font-size: 13px;
+  gap: 5px;
+}
+.mt-tutor .mt-links svg {
+  width: 16px;
+  height: 16px;
+}
+.mt-tutor .mt-links button:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+.mt-start + .mz-tasks {
+  margin-top: 3px;
+}
+.mt-answer {
+  padding: 10px 14px 12px;
+  margin: 0 0 12px;
+  background: #fff;
+  border: 1px solid #d4caf6;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.mt-answer .mt-heading {
+  color: var(--purple);
+  font-size: 13px;
+}
+.mt-answer .mt-heading button {
+  padding: 6px;
+  min-height: 36px;
+  width: 36px;
+  margin-right: -6px;
+}
+.mt-answer .mt-tools {
+  justify-content: flex-start;
+}
+.mt-answer .mt-tools:not(:empty) {
+  margin-top: 10px;
+}
+.mt-answer .mt-tools button,
+.mt-answer a,
+.mt-answer .mt-option {
+  padding: 7px 9px;
+  background: #f2efff;
+  color: #452599;
+  font-size: 13px;
+}
+.mt-answer .mt-option {
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 9px;
+  text-align: left;
+}
+.mt-answer pre {
+  font: inherit;
+  font-size: 14px;
+  white-space: pre-wrap;
+  padding: 10px;
+  margin: 12px 0;
+  border-left: 3px solid #138276;
+  background: #ecfaf6;
+}
+.mt-answer[data-answer='unsafe'],
+.mt-answer[data-answer='outside'] {
+  border-color: #dfae60;
+  background: #fff9eb;
+}
+.mt-tutor .mt-nudge {
+  font-size: 14px;
+  color: #593712;
+  margin-bottom: 10px;
+}
+@media (min-width: 931px) {
+  .mz-coach:has(.mt-tutor) {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 375px) {
+  .mt-input input::placeholder {
+    font-size: 13px;
+  }
+  .mt-tutor .mt-links button,
+  .mt-links small {
+    font-size: 12px;
+  }
+  .mt-tutor .mt-links svg {
+    width: 14px;
+    height: 14px;
+  }
+}

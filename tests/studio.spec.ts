@@ -46,6 +46,7 @@ test('offline trainer can distribute a bilingual, learner-only file on a narrow 
   await expect(page.locator('[data-preview]')).toBeDisabled();
   const instruction = 'Open Documents </script><b>for records</b> $&';
   await en.fill(instruction);
+  await page.locator('.st-form textarea').nth(3).fill('Trainer reviewed reason.');
   await publish(page, 3);
   const event = page.waitForEvent('download');
   await page.locator('[data-download]').click();
@@ -57,6 +58,13 @@ test('offline trainer can distribute a bilingual, learner-only file on a narrow 
   await expect(page.locator('[data-new]')).toHaveCount(0);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('.mz-copy')).toHaveText(instruction);
+  await page.locator('[data-question]').fill('Why Documents?');
+  await page.locator('[data-question]').press('Enter');
+  await expect(page.locator('[data-answer] p')).toHaveText('Trainer reviewed reason.');
+  await page.locator('[data-question]').fill('Excel');
+  await page.locator('[data-question]').press('Enter');
+  await expect(page.locator('[data-answer=unknown]')).toBeVisible();
+  await expect(page.locator('[data-option]')).toHaveCount(0);
   await click(page, 'work');
   await expect(page.locator('[data-mz-focus]')).toHaveAttribute('data-mz-id', 'home');
   await click(page, 'home');
