@@ -58,7 +58,7 @@ function Mark() {
   );
 }
 
-export default function Academy() {
+export default function Academy({ live = false }: { live?: boolean }) {
   const [session, setSession] = useState(fresh);
   const [ready, setReady] = useState(false);
   const [persist, setPersist] = useState(true);
@@ -208,6 +208,7 @@ export default function Academy() {
               </button>
             );
           })}
+          {live && <a href="/live" className="a-live">{t('Niongoze kwenye mfumo', 'Live guide')} <ArrowRight/></a>}
         </nav>
         <div className="a-heading">
           <div>

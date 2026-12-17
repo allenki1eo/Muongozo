@@ -615,3 +615,19 @@
     padding: 9px 14px;
   }
 }
+
+.academy nav .a-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+}
+.academy nav .a-live:hover {text-decoration: underline}
+@media(max-width: 820px) {
+  .academy nav {flex-wrap: wrap; column-gap: 6px; row-gap: 0;}
+  .academy nav .a-live {flex-basis:100%;justify-content:center;background:#eeeaff}
+}
