@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { LayoutDashboard, BookOpen, BarChart2, Settings, ExternalLink, Download, Clapperboard } from 'lucide-react';
+import { LayoutDashboard, BookOpen, BarChart2, Settings, ExternalLink, Download, Clapperboard, Plug } from 'lucide-react';
 
 const nav = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/dashboard/enterprise', label: 'Organizations', icon: Plug },
   { href: '/dashboard/studio', label: 'Studio', icon: Clapperboard },
   { href: '/dashboard/knowledge', label: 'Knowledge Base', icon: BookOpen },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
