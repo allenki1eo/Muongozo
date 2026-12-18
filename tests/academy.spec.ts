@@ -5,7 +5,7 @@ import { lessons } from '../src/academy/lessons';
 import { current, fresh, restore, update } from '../src/academy/engine';
 
 const offline = pathToFileURL(resolve('build/Muongozo-Academy.html')).href;
-const openLesson = async (page: Page, url = '/') => {
+const openLesson = async (page: Page, url = '/academy') => {
   await page.goto(url);
   await expect(page.locator('[data-ready=true]')).toHaveCount(1);
 };

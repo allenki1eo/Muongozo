@@ -30,7 +30,7 @@ async function aligned(page: Page) {
 }
 
 test('Academy opens the live portal and manual navigation can skip ahead', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/academy');
   await page.locator('.a-live').click();
   await expect(page).toHaveURL(/\/live$/);
   await expect(page.locator('.mz-live[data-ready=true]')).toBeVisible();
