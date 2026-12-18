@@ -25,11 +25,15 @@ async function bundle(component, path, styles, template) {
     legalComments: 'inline',
   });
   const css = (
-    await Promise.all(styles.map((s) => readFile('src/' + s + '/' + s + '.css', 'utf8')))
+    await Promise.all(
+      styles.map((s) =>
+        readFile('src/' + s + '/' + (s === 'enterprise' ? 'style' : s) + '.css', 'utf8'),
+      ),
+    )
   ).join('\n');
   const code = outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const html = `<!doctype html>
-<html lang="sw"><head><meta charset="utf-8">
+<html lang="${path === 'enterprise/Demo' ? 'en' : 'sw'}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
 <title>Muongozo · Hanki</title>
@@ -45,3 +49,5 @@ await bundle('Studio', 'studio/Studio', ['live', 'studio'], learner);
 await import('./connector.mjs');
 const warehouse = await readFile('build/Muongozo-Connector.html', 'utf8');
 await bundle('Brain', 'brain/Demo', ['brain'], warehouse);
+
+await bundle('Studio-9', 'enterprise/Demo', ['enterprise', 'brain']);

@@ -46,7 +46,7 @@ export type Ticket = {
   created: number;
   resolved: number | null;
 };
-export type Brand = { name: string; color: string };
+export type Brand = { assistant?: string; name: string; color: string };
 export type Workspace = {
   sources?: Source[];
   provider?: Provider;
