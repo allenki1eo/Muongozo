@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Lock, Plus, Minus } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, FileText, Lock, Minus, MousePointer2, Plus, ShieldCheck, X } from 'lucide-react';
 import { MuongozoLogo } from '../MuongozoLogo';
 import { HeroCoachDemo } from './HeroCoachDemo';
 import { ModuleExplorer } from './ModuleExplorer';
@@ -172,18 +172,12 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <Link
-              href="/academy"
-              className="hidden text-[13px] text-[#565068] transition hover:text-[#090d1c] sm:inline"
-            >
-              {t(lang, navCopy.academy).toLowerCase()}
+            <Link href="/academy" className="btn pill-silver btn-sm hidden sm:inline-flex">
+              {t(lang, navCopy.academy)}
             </Link>
 
-            <Link
-              href="/live"
-              className="text-[13px] font-semibold text-[#0c7c72] transition hover:text-[#090d1c]"
-            >
-              {isSw ? 'fungua mfumo hai' : 'open live desk'}
+            <Link href="/live" className="btn pill-sun btn-sm">
+              {isSw ? 'Fungua mfumo hai' : 'Open live desk'}
             </Link>
           </div>
         </div>
@@ -268,7 +262,7 @@ export default function LandingPage() {
               <div className="flex flex-col items-center">
                 <Link
                   href="/live"
-                  className="pill-sun inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition"
+                  className="btn pill-sun btn-lg"
                 >
                   {isSw ? 'Fungua Mwongozo Hai' : 'Open Live Guidance'}
                   <ArrowRight className="h-4 w-4" />
@@ -281,7 +275,7 @@ export default function LandingPage() {
               <div className="flex flex-col items-center">
                 <Link
                   href="/academy"
-                  className="pill-silver inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition"
+                  className="btn pill-silver btn-lg"
                 >
                   {isSw ? 'Fanya Mazoezi Chuoni' : 'Practice in Academy'}
                 </Link>
@@ -326,32 +320,79 @@ export default function LandingPage() {
 
             <div className="lg:col-span-7">
               <div className="os-window overflow-hidden rounded-2xl">
-                <div className="flex items-center justify-between border-b border-black/10 bg-[#f4f4f6] px-4 py-2">
+                <div className="app-chrome grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] ring-1 ring-black/10" />
                   </div>
-                  <span className="font-mono text-[11px] text-[#565068]">Hanki Desk · Recovery</span>
-                  <span className="w-8" />
+                  <div className="flex justify-center">
+                    <span className="rounded-md border border-black/[0.06] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] text-[#565068]">
+                      {isSw ? 'Hanki Desk · Marekebisho' : 'Hanki Desk · Recovery'}
+                    </span>
+                  </div>
+                  <span className="w-[42px]" />
                 </div>
-                <div className="space-y-3 bg-white p-6">
-                  <div className="flex items-center justify-between rounded-xl border border-[#c4234c]/25 bg-[#fff1f4] px-4 py-3 text-sm">
-                    <span className="font-medium text-[#c4234c]">
-                      {isSw ? 'Oktoba 2026 imefunguliwa' : 'October 2026 opened'}
+                <div className="bg-[#fbfbfc]">
+                  <div className="flex items-center justify-between border-b border-black/[0.08] bg-white px-4 py-2.5">
+                    <div className="flex items-center gap-1.5 text-xs text-[#565068]">
+                      <span className="font-semibold text-[#090d1c]">Hanki Desk</span>
+                      <span className="text-[#b7b3c9]">/</span>
+                      <span>Records</span>
+                      <span className="text-[#b7b3c9]">/</span>
+                      <span>{isSw ? 'Malipo' : 'Payments'}</span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-[#f6f6f8] px-2 py-0.5 text-[10px] font-semibold text-[#565068]">
+                      {isSw ? 'Hatua 2 / 3' : 'Step 2 / 3'}
                     </span>
-                    <span className="font-mono text-xs text-[#c4234c]">step held</span>
                   </div>
-                  <div className="rounded-xl border border-black/10 bg-[#f8f8fa] p-4 text-xs leading-relaxed text-[#090d1c]">
-                    {isSw
-                      ? '“Umefungua Oktoba 2026 badala ya Novemba 2026. Maandishi yako hayajafutwa — rudi kwenye orodha ufungue Novemba.”'
-                      : '“You opened October 2026 instead of November 2026. Your input is untouched — return to the ledger and select November.”'}
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl border border-[#0c7c72] bg-[#ecfdf9] px-4 py-3 text-sm font-semibold text-[#090d1c]">
-                    <span>{isSw ? 'Novemba 2026 · TZS 2,150,000' : 'November 2026 · TZS 2,150,000'}</span>
-                    <span className="rounded-full bg-[#0c7c72] px-2.5 py-0.5 text-[11px] text-white">
-                      {isSw ? 'Endelea hapa' : 'Continue here'}
-                    </span>
+                  <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+                    <div className="app-panel overflow-hidden rounded-xl">
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] border-b border-black/[0.06] bg-[#f7f7f9] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8a8699]">
+                        <span>{isSw ? 'Kipindi' : 'Period'}</span>
+                        <span>{isSw ? 'Kiasi' : 'Amount'}</span>
+                      </div>
+                      <div className="flex items-center justify-between border-b border-black/[0.06] bg-[#fff1f4] px-3 py-2.5 text-xs shadow-[inset_0_0_0_2px_rgba(196,35,76,0.45)]">
+                        <span className="flex items-center gap-1.5 font-semibold text-[#c4234c]">
+                          <X className="h-3 w-3" />
+                          {isSw ? 'Oktoba 2026' : 'October 2026'}
+                        </span>
+                        <span className="font-mono text-[#c4234c]">TZS 1,840,000</span>
+                      </div>
+                      <div className="flex items-center justify-between bg-[#f3fdfb] px-3 py-2.5 text-xs shadow-[inset_0_0_0_2px_#0c7c72]">
+                        <span className="flex items-center gap-1.5 font-semibold text-[#090d1c]">
+                          <MousePointer2 className="h-3 w-3 text-[#0c7c72]" />
+                          {isSw ? 'Novemba 2026' : 'November 2026'}
+                        </span>
+                        <span className="font-mono text-[#090d1c]">TZS 2,150,000</span>
+                      </div>
+                      <div className="flex items-center justify-between bg-[#fafafa] px-3 py-1.5 text-[10px] text-[#8a8699]">
+                        <span>{isSw ? 'Hatua imesimamishwa' : 'Step held'}</span>
+                        <span className="font-mono">HD-2026-11-048</span>
+                      </div>
+                    </div>
+                    <div className="app-panel flex flex-col rounded-xl">
+                      <div className="flex items-center gap-1.5 border-b border-black/[0.06] px-3 py-2 text-xs font-semibold text-[#090d1c]">
+                        <MuongozoLogo size={16} />
+                        muongozo coach
+                      </div>
+                      <div className="flex-1 space-y-2.5 p-3">
+                        <div className="rounded-lg border border-[#c4234c]/25 bg-[#fff1f4] px-2.5 py-2 text-[11px] leading-snug text-[#090d1c]">
+                          <div className="font-semibold text-[#c4234c]">
+                            {isSw ? 'Oktoba 2026 imefunguliwa' : 'October 2026 opened'}
+                          </div>
+                          <p className="mt-0.5">
+                            {isSw
+                              ? 'Maandishi yako hayajafutwa. Rudi kwenye orodha ufungue Novemba.'
+                              : 'Your input is untouched. Return to the ledger and open November.'}
+                          </p>
+                        </div>
+                        <span className="btn pill-lake btn-sm pointer-events-none">
+                          {isSw ? 'Endelea hapa' : 'Continue here'}
+                          <ArrowRight className="h-3 w-3" />
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -362,35 +403,113 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="order-2 lg:order-1 lg:col-span-7">
               <div className="os-window overflow-hidden rounded-2xl">
-                <div className="flex items-center justify-between border-b border-black/10 bg-[#f4f4f6] px-4 py-2">
+                <div className="app-chrome grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] ring-1 ring-black/10" />
                   </div>
-                  <span className="font-mono text-[11px] text-[#565068]">Academy · Guided → Solo</span>
-                  <span className="w-8" />
+                  <div className="flex justify-center">
+                    <span className="rounded-md border border-black/[0.06] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] text-[#565068]">
+                      Academy · Guided → Solo
+                    </span>
+                  </div>
+                  <span className="w-[42px]" />
                 </div>
-                <div className="grid grid-cols-1 gap-3 bg-white p-6 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#0c7c72]/30 bg-[#ecfdf9] p-4">
-                    <div className="text-xs font-semibold text-[#0c7c72]">
-                      {isSw ? '1. Kuongozwa (Guided)' : '1. Guided first'}
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#090d1c]">
-                      {isSw
-                        ? 'Alama za vitufe, kitufe cha "Kwa nini?", na sauti ya kifaa inapopatikana.'
-                        : 'Highlighted controls, "Why?" explanations, and local speech when available.'}
-                    </p>
+                <div className="bg-[#fbfbfc]">
+                  <div className="flex items-center justify-between border-b border-black/[0.08] bg-white px-4 py-2.5">
+                    <span className="flex items-center gap-2 text-xs font-semibold text-[#090d1c]">
+                      <MuongozoLogo size={18} />
+                      {isSw ? 'Somo: Hifadhi rasimu ya taarifa' : 'Lesson: Save a progress draft'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-[#f6f6f8] px-2 py-0.5 text-[10px] font-semibold text-[#565068]">
+                      EN · SW
+                    </span>
                   </div>
-                  <div className="rounded-xl border border-[#f5b301]/50 bg-[#fffbeb] p-4">
-                    <div className="text-xs font-semibold text-[#8a6200]">
-                      {isSw ? '2. Peke yako (Solo)' : '2. Prove it solo'}
+                  <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+                    <div className="app-panel rounded-xl p-3.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#0c7c72]">
+                          {isSw ? '1. Kuongozwa' : '1. Guided first'}
+                        </span>
+                        <span className="rounded-full bg-[#ecfdf9] px-2 py-0.5 text-[10px] font-semibold text-[#0c7c72]">
+                          {isSw ? 'Na msaada' : 'With hints'}
+                        </span>
+                      </div>
+                      <div className="mt-3 space-y-1.5">
+                        {[
+                          isSw ? 'Fungua Reports' : 'Open Reports',
+                          isSw ? 'Chagua mwezi' : 'Choose month',
+                          isSw ? 'Hifadhi rasimu' : 'Save draft',
+                        ].map((label, i) => (
+                          <div
+                            key={label}
+                            className={
+                              'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] ' +
+                              (i === 1
+                                ? 'bg-[#f3fdfb] font-semibold text-[#090d1c] shadow-[inset_0_0_0_2px_#0c7c72]'
+                                : 'border border-black/[0.06] text-[#565068]')
+                            }
+                          >
+                            {i === 0 ? (
+                              <Check className="h-3 w-3 text-[#0c7c72]" />
+                            ) : (
+                              <span className="w-3 text-center font-mono text-[10px]">{i + 1}</span>
+                            )}
+                            {label}
+                            {i === 1 && <MousePointer2 className="ml-auto h-3 w-3 text-[#0c7c72]" />}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 flex gap-1.5">
+                        <span className="btn pill-silver btn-sm pointer-events-none">{isSw ? 'Kwa nini?' : 'Why?'}</span>
+                        <span className="btn pill-lake btn-sm pointer-events-none">{isSw ? 'Nionyeshe' : 'Show me'}</span>
+                      </div>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#090d1c]">
-                      {isSw
-                        ? 'Rudia kwa taarifa mpya bila alama. Makosa na vidokezo huhesabiwa ndani ya kifaa.'
-                        : 'Repeat with fresh data and zero highlights. Mistakes and hints tracked locally.'}
-                    </p>
+
+                    <div className="app-panel rounded-xl p-3.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#8a6200]">
+                          {isSw ? '2. Peke yako' : '2. Prove it solo'}
+                        </span>
+                        <span className="rounded-full bg-[#fffbeb] px-2 py-0.5 text-[10px] font-semibold text-[#8a6200]">
+                          {isSw ? 'Taarifa mpya' : 'Fresh data'}
+                        </span>
+                      </div>
+                      <div className="mt-3 space-y-1.5">
+                        {[
+                          isSw ? 'Fungua Reports' : 'Open Reports',
+                          isSw ? 'Chagua Agosti' : 'Choose August',
+                          isSw ? 'Hifadhi rasimu' : 'Save draft',
+                        ].map((label, i) => (
+                          <div
+                            key={label}
+                            className="flex items-center gap-2 rounded-lg border border-black/[0.06] px-2.5 py-1.5 text-[11px] text-[#565068]"
+                          >
+                            {i === 0 ? (
+                              <Check className="h-3 w-3 text-[#0c7c72]" />
+                            ) : (
+                              <span className="w-3 text-center font-mono text-[10px]">{i + 1}</span>
+                            )}
+                            {label}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 grid grid-cols-2 gap-1.5">
+                        <div className="rounded-lg bg-[#f7f7f9] px-2 py-1.5">
+                          <div className="text-[10px] text-[#8a8699]">{isSw ? 'Makosa' : 'Mistakes'}</div>
+                          <div className="text-xs font-semibold text-[#090d1c]">0</div>
+                        </div>
+                        <div className="rounded-lg bg-[#f7f7f9] px-2 py-1.5">
+                          <div className="text-[10px] text-[#8a8699]">{isSw ? 'Vidokezo' : 'Hints'}</div>
+                          <div className="text-xs font-semibold text-[#090d1c]">0</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-black/[0.08] bg-white px-4 py-2 text-[10px] text-[#8a8699]">
+                    <span>{isSw ? 'Maendeleo huhifadhiwa kwenye kifaa' : 'Progress saved on this device'}</span>
+                    <span className="font-mono">muongozo.academy.v1</span>
                   </div>
                 </div>
               </div>
@@ -439,29 +558,76 @@ export default function LandingPage() {
 
             <div className="lg:col-span-7">
               <div className="os-window overflow-hidden rounded-2xl">
-                <div className="flex items-center justify-between border-b border-black/10 bg-[#f4f4f6] px-4 py-2">
+                <div className="app-chrome grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] ring-1 ring-black/10" />
                   </div>
-                  <span className="font-mono text-[11px] text-[#565068]">Copilot &amp; Knowledge</span>
-                  <span className="w-8" />
+                  <div className="flex justify-center">
+                    <span className="rounded-md border border-black/[0.06] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] text-[#565068]">
+                      Copilot &amp; Knowledge
+                    </span>
+                  </div>
+                  <span className="w-[42px]" />
                 </div>
-                <div className="space-y-3 bg-white p-6">
-                  <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm font-medium text-[#090d1c]">
-                    &ldquo;Nataka kuandaa taarifa ya mwezi&rdquo;
-                  </div>
-                  <div className="rounded-xl border border-[#0c7c72]/25 bg-[#ecfdf9] p-4 text-xs leading-relaxed text-[#090d1c]">
-                    <div className="flex items-center justify-between font-semibold text-[#0c7c72]">
-                      <span>{isSw ? 'Mwongozo uliopatikana · v2' : 'Matched guide · v2'}</span>
-                      <span className="font-mono text-[#565068]">muongozo.js</span>
+                <div className="grid grid-cols-1 bg-[#fbfbfc] sm:grid-cols-2">
+                  <div className="border-b border-black/[0.08] p-4 sm:border-b-0 sm:border-r">
+                    <div className="mb-2.5 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-[#090d1c]">
+                        <MuongozoLogo size={16} />
+                        Copilot
+                      </span>
+                      <span className="font-mono text-[10px] text-[#8a8699]">muongozo.js</span>
                     </div>
-                    <p className="mt-1">
-                      {isSw
-                        ? 'Hatua 5 zilizohakikiwa + majibu yenye vyanzo kutoka nyaraka rasmi za shirika.'
-                        : '5 reviewed steps paired with cited passages from approved organizational SOPs.'}
-                    </p>
+                    <div className="ml-auto w-fit max-w-full rounded-2xl rounded-br-md bg-[#090d1c] px-3 py-1.5 text-xs text-[#f4f1ea]">
+                      &ldquo;Nataka kuandaa taarifa ya mwezi&rdquo;
+                    </div>
+                    <div className="app-panel mt-2.5 rounded-xl p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="rounded-full border border-[#f5b301]/40 bg-[#fffbeb] px-2 py-0.5 text-[10px] font-semibold text-[#8a6200]">
+                          {isSw ? 'Mwongozo uliopatikana · v2' : 'Matched guide · v2'}
+                        </span>
+                        <span className="text-[10px] font-semibold text-[#8a6200]">5 {isSw ? 'hatua' : 'steps'}</span>
+                      </div>
+                      <div className="mt-2 text-xs font-semibold text-[#090d1c]">
+                        {isSw ? 'Kuandaa na kuhifadhi rasimu ya taarifa' : 'Prepare & save monthly progress draft'}
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/[0.07]">
+                        <div className="h-full w-2/5 rounded-full bg-[#f5b301]" />
+                      </div>
+                      <div className="mt-1 text-[10px] text-[#8a8699]">{isSw ? 'Hatua 2 / 5' : 'Step 2 / 5'}</div>
+                      <span className="btn pill-sun btn-sm pointer-events-none mt-2.5">
+                        {isSw ? 'Anza mwongozo' : 'Start guide'}
+                        <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <div className="mb-2.5 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#090d1c]">Knowledge</span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#0c7c72]/20 bg-[#ecfdf9] px-2 py-0.5 text-[10px] font-semibold text-[#0c7c72]">
+                        <ShieldCheck className="h-2.5 w-2.5" />
+                        {isSw ? 'Vyanzo vilivyoidhinishwa' : 'Approved sources'}
+                      </span>
+                    </div>
+                    <div className="app-panel rounded-xl p-3">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8a8699]">
+                        {isSw ? 'Kwa nini 42?' : 'Why 42?'}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[#090d1c]">
+                        {isSw
+                          ? 'Katoni 42 ni jumla iliyothibitishwa kwenye daftari la safari la Moshi.'
+                          : '42 cartons is the verified total on the Moshi dispatch register.'}
+                      </p>
+                      <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-[#f6f6f8] px-2 py-1.5 font-mono text-[10px] text-[#565068]">
+                        <FileText className="h-3 w-3" />
+                        SOP-Dispatch.pdf · §3.2
+                      </div>
+                    </div>
+                    <div className="mt-2.5 rounded-lg border border-[#c4234c]/20 bg-[#fff1f4] px-2.5 py-2 text-[10px] leading-snug text-[#c4234c]">
+                      {isSw ? 'Mada isiyo na chanzo: hukataa na kupeleka kwa Msaada.' : 'Uncovered topic: refuses and escalates to Support.'}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -575,21 +741,21 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/workplace"
-                className="pill-sun inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition"
+                className="btn pill-sun btn-lg"
               >
                 {t(lang, workplaceCopy.primaryCta)}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/connector-example.html"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#2a3148] bg-[#10162b] px-4 py-2 text-xs font-medium text-[#f4f1ea] transition hover:border-[#3ddec8] hover:text-[#3ddec8]"
+                className="btn pill-night btn-lg"
               >
                 {t(lang, workplaceCopy.secondaryCta)}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#2a3148] bg-[#10162b] px-4 py-2 text-xs font-medium text-[#f4f1ea] transition hover:border-[#f5b301] hover:text-[#f5b301]"
+                className="btn pill-night btn-lg"
               >
                 {t(lang, workplaceCopy.tertiaryCta)}
                 <ArrowUpRight className="h-3.5 w-3.5" />
