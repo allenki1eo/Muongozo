@@ -93,3 +93,110 @@ html {
     0 4px 12px rgba(255, 93, 122, 0.22);
   color: #2c0610;
 }
+
+@layer components {
+/* Unified tactile pill button system */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.btn:focus-visible {
+  outline: 2px solid #f5b301;
+  outline-offset: 2px;
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn-lg {
+  min-height: 44px;
+  padding: 0 1.5rem;
+  font-size: 0.875rem;
+}
+.btn-md {
+  min-height: 36px;
+  padding: 0 1.1rem;
+  font-size: 0.8125rem;
+}
+.btn-sm {
+  min-height: 28px;
+  padding: 0 0.7rem;
+  font-size: 0.6875rem;
+}
+.btn svg {
+  flex-shrink: 0;
+}
+
+.pill-lake {
+  background: linear-gradient(180deg, #8aeede 0%, #3ddec8 60%, #2fcbb6 100%);
+  border: 1px solid rgba(12, 124, 114, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 6px rgba(61, 222, 200, 0.28),
+    0 1px 2px rgba(9, 13, 28, 0.08);
+  color: #062b27;
+}
+.pill-lake:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+.pill-lake-soft {
+  background: linear-gradient(180deg, #f2fefb 0%, #dcfaf4 60%, #c9f5ec 100%);
+  border: 1px solid rgba(12, 124, 114, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 3px rgba(12, 124, 114, 0.14);
+  color: #0c7c72;
+}
+.pill-lake-soft:hover {
+  filter: brightness(1.02);
+  transform: translateY(-1px);
+}
+
+.pill-night {
+  background: linear-gradient(180deg, #232b46 0%, #161c32 60%, #10162b 100%);
+  border: 1px solid #343c58;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+  color: #f4f1ea;
+}
+.pill-night:hover {
+  border-color: #4a5378;
+  transform: translateY(-1px);
+}
+
+.pill-sun:hover,
+.pill-silver:hover {
+  transform: translateY(-1px);
+}
+
+/* Shared app-window chrome for system examples */
+.app-chrome {
+  background: linear-gradient(180deg, #f8f8f9 0%, #eeeeef 100%);
+  border-bottom: 1px solid rgba(9, 13, 28, 0.1);
+}
+.app-side {
+  background: #f6f6f8;
+  border-right: 1px solid rgba(9, 13, 28, 0.08);
+}
+.app-panel {
+  background: #ffffff;
+  border: 1px solid rgba(9, 13, 28, 0.09);
+  box-shadow: 0 1px 2px rgba(9, 13, 28, 0.04);
+}
+}
