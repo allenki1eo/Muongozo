@@ -2,442 +2,462 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import clsx from 'clsx';
 import {
   ArrowRight,
-  CheckCircle2,
-  CircleHelp,
-  Compass,
-  FileText,
-  FolderOpen,
-  GraduationCap,
-  MousePointer2,
+  ChevronRight,
+  Eye,
+  HelpCircle,
+  Lock,
   ReceiptText,
   RotateCcw,
-  ShieldCheck,
 } from 'lucide-react';
+import { MuongozoLogo } from '../MuongozoLogo';
 import type { Lang } from './copy';
 
 type StepIndex = 0 | 1 | 2 | 3;
 
-export default function HeroCoachDemo({ lang }: { lang: Lang }) {
+interface RecoveryMsg {
+  en: string;
+  sw: string;
+}
+
+const STEPS = [
+  {
+    target: 'records',
+    en: {
+      title: 'Open Records',
+      cue: 'Click Records in Hanki Desk to view monthly payment entries.',
+      why: 'Receipts live under Records rather than summary Reports.',
+    },
+    sw: {
+      title: 'Fungua Records',
+      cue: 'Bofya Records kwenye Hanki Desk ili kuona malipo ya kila mwezi.',
+      why: 'Risiti huhifadhiwa chini ya Records na si kwenye muhtasari wa Reports.',
+    },
+  },
+  {
+    target: 'nov',
+    en: {
+      title: 'Pick November 2026',
+      cue: 'Open the November 2026 row to inspect its payment receipt.',
+      why: 'Each month has its own payment reference. Verify the period first.',
+    },
+    sw: {
+      title: 'Chagua Novemba 2026',
+      cue: 'Fungua mstari wa Novemba 2026 ili kukagua risiti yake ya malipo.',
+      why: 'Kila mwezi una namba yake ya kumbukumbu. Hakikisha mwezi sahihi kwanza.',
+    },
+  },
+  {
+    target: 'receipt',
+    en: {
+      title: 'Open the receipt',
+      cue: 'Click Open receipt. Protected account fields stay paused automatically.',
+      why: 'Sensitive fields stay yours; Muongozo only highlights owner-marked controls.',
+    },
+    sw: {
+      title: 'Fungua risiti',
+      cue: 'Bofya Open receipt. Taarifa nyeti za akaunti hubaki zimesimamishwa.',
+      why: 'Taarifa nyeti hubaki kwako; Muongozo huangazia vitufe vilivyoidhinishwa pekee.',
+    },
+  },
+] as const;
+
+export function HeroCoachDemo({ lang }: { lang: Lang }) {
   const [step, setStep] = useState<StepIndex>(0);
-  const [wrongMsg, setWrongMsg] = useState<string | null>(null);
+  const [recovery, setRecovery] = useState<RecoveryMsg | null>(null);
   const [showWhy, setShowWhy] = useState(false);
-  const [pulseTarget, setPulseTarget] = useState(false);
+  const [highlight, setHighlight] = useState(true);
 
-  const sw = lang === 'sw';
+  const isSw = lang === 'sw';
+  const done = step === 3;
+  const activeStep = done ? null : STEPS[step];
 
-  const triggerPulse = () => {
-    setPulseTarget(true);
-    window.setTimeout(() => setPulseTarget(false), 1200);
-  };
-
-  const reset = () => {
+  function reset() {
     setStep(0);
-    setWrongMsg(null);
+    setRecovery(null);
     setShowWhy(false);
-    setPulseTarget(false);
-  };
+    setHighlight(true);
+  }
 
-  const handleStep0 = (choice: 'records' | 'reports' | 'training') => {
-    if (choice === 'records') {
-      setStep(1);
-      setWrongMsg(null);
-      setShowWhy(false);
-    } else if (choice === 'reports') {
-      setWrongMsg(
-        sw
-          ? 'Umechagua Taarifa za Kazi. Risiti za malipo zinahifadhiwa kwenye Nyaraka za Ofisi.'
-          : 'You opened Work reports. Payment receipts are stored inside Office records.',
-      );
-      triggerPulse();
-    } else {
-      setWrongMsg(
-        sw
-          ? 'Umechagua Mafunzo. Ili kupata risiti ya Novemba, fungua Nyaraka za Ofisi.'
-          : 'You opened Training. To find your November receipt, open Office records.',
-      );
-      triggerPulse();
+  function handleChoice(choice: 'reports' | 'records' | 'oct' | 'nov' | 'receipt') {
+    if (done) return;
+
+    if (step === 0) {
+      if (choice === 'reports') {
+        setRecovery({
+          en: 'You opened Reports, which only shows totals. Return to Records for individual receipts.',
+          sw: 'Umefungua Reports, ambayo huonyesha jumla pekee. Rudi kwenye Records kupata risiti.',
+        });
+        setHighlight(true);
+        return;
+      }
+      if (choice === 'records') {
+        setRecovery(null);
+        setShowWhy(false);
+        setStep(1);
+        return;
+      }
     }
-  };
 
-  const handleStep1 = (choice: 'oct' | 'nov') => {
-    if (choice === 'nov') {
-      setStep(2);
-      setWrongMsg(null);
-      setShowWhy(false);
-    } else {
-      setWrongMsg(
-        sw
-          ? 'Umechagua Oktoba 2026 — risiti unayotafuta ipo kwenye folda ya Novemba 2026.'
-          : 'You opened October 2026 — the receipt you need is in the November 2026 folder.',
-      );
-      triggerPulse();
+    if (step === 1) {
+      if (choice === 'oct') {
+        setRecovery({
+          en: 'October 2026 was selected. Return to the list and open November 2026 instead.',
+          sw: 'Umechagua Oktoba 2026. Rudi kwenye orodha kisha fungua Novemba 2026 badala yake.',
+        });
+        setHighlight(true);
+        return;
+      }
+      if (choice === 'nov') {
+        setRecovery(null);
+        setShowWhy(false);
+        setStep(2);
+        return;
+      }
     }
-  };
 
-  const handleStep2 = (choice: 'receipt' | 'summary') => {
-    if (choice === 'receipt') {
+    if (step === 2 && choice === 'receipt') {
+      setRecovery(null);
+      setShowWhy(false);
       setStep(3);
-      setWrongMsg(null);
-      setShowWhy(false);
-    } else {
-      setWrongMsg(
-        sw
-          ? 'Huo ni muhtasari wa mwezi. Chagua "Fungua risiti" kuona risiti yako ya malipo.'
-          : 'That is the monthly summary sheet. Choose "View receipt" to open your receipt.',
-      );
-      triggerPulse();
     }
-  };
+  }
 
-  const instructions = [
-    {
-      cue: sw
-        ? 'Hatua ya 1: Fungua "Nyaraka za Ofisi" ili kuona folda za miezi.'
-        : 'Step 1: Open "Office records" to browse monthly folders.',
-      why: sw
-        ? 'Risiti za mishahara na malipo hupangwa kwa mwaka na mwezi ndani ya Nyaraka za Ofisi.'
-        : 'Payroll and payment receipts are archived by month inside Office records.',
-    },
-    {
-      cue: sw
-        ? 'Hatua ya 2: Chagua "Novemba 2026" (au bofya Oktoba uone Muongozo unavyosahihisha).'
-        : 'Step 2: Choose "November 2026" (or click October to see mistake recovery).',
-      why: sw
-        ? 'Kila mwezi una folda yake. Ukikosea mwezi, Muongozo hukurudisha bila kufuta kazi yako.'
-        : 'Each month has its own folder. If you pick the wrong month, Muongozo guides you back safely.',
-    },
-    {
-      cue: sw
-        ? 'Hatua ya 3: Bofya "Fungua risiti" kuona risiti ya Novemba 2026.'
-        : 'Step 3: Select "View receipt" to open the November 2026 receipt.',
-      why: sw
-        ? 'Muongozo hukuonyesha kitufe sahihi lakini wewe ndiye unayeamua lini ubofye.'
-        : 'Muongozo highlights the exact control, while you stay in full control of every click.',
-    },
-    {
-      cue: sw
-        ? 'Umekamilisha! Umeipata risiti ya Novemba 2026 hatua kwa hatua.'
-        : 'Completed! You located the November 2026 receipt step by step.',
-      why: sw
-        ? 'Kwenye mfumo kamili, unaweza kurudia zoezi hili peke yako bila alama za msaada.'
-        : 'In the full app, you can repeat this task solo with zero highlights to verify mastery.',
-    },
-  ][step];
+  const progressPct = done ? 100 : Math.round(((step + 1) / 3) * 100);
 
   return (
-    <div
-      data-hero-demo="true"
-      className="relative rounded-2xl border border-[#D8D0C1] bg-white shadow-[0_24px_60px_-24px_rgba(18,24,32,0.18)] overflow-hidden"
-    >
-      {/* Simulated portal chrome */}
-      <div className="flex items-center justify-between border-b border-[#E7E1D5] bg-[#FAF8F3] px-4 py-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0D5C54] text-white">
-            <Compass className="h-3.5 w-3.5" />
-          </span>
-          <div className="truncate text-xs font-semibold tracking-tight text-[#121820]">
-            Hanki Desk{' '}
-            <span className="font-normal text-[#6B7582]">
-              · {sw ? 'Jaribio la moja kwa moja' : 'Interactive preview'}
-            </span>
-          </div>
-        </div>
+    <div className="os-window overflow-hidden rounded-2xl">
+      {/* Classic desktop window title bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-black/10 bg-gradient-to-b from-[#f8f8f9] to-[#ececef] px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#D8E5E2] bg-[#EDF5F3] px-2.5 py-0.5 text-[11px] font-medium text-[#0D5C54]">
-            <ShieldCheck className="h-3 w-3" />
-            {sw ? 'Kwenye kifaa tu' : 'Local only'}
-          </span>
-          {step > 0 && (
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#E4DED2] bg-white px-2 py-1 text-[11px] font-medium text-[#45505E] transition hover:bg-[#F6F3EC] hover:text-[#121820]"
-            >
-              <RotateCcw className="h-3 w-3" />
-              {sw ? 'Anza upya' : 'Reset'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Interactive portal viewport */}
-      <div className="p-5 sm:p-6 bg-white min-h-[252px] flex flex-col justify-between">
-        {/* Breadcrumb */}
-        <div className="flex items-center justify-between gap-2 text-xs text-[#6B7582] mb-4">
-          <div className="font-mono text-[11px] tracking-tight truncate">
-            {step === 0 && (sw ? 'Hanki Desk / Nyumbani' : 'Hanki Desk / Home')}
-            {step === 1 && (sw ? 'Hanki Desk / Nyaraka za Ofisi' : 'Hanki Desk / Office records')}
-            {step === 2 &&
-              (sw
-                ? 'Hanki Desk / Nyaraka za Ofisi / Novemba 2026'
-                : 'Hanki Desk / Office records / November 2026')}
-            {step === 3 &&
-              (sw
-                ? 'Hanki Desk / Nyaraka za Ofisi / Novemba 2026 / Risiti'
-                : 'Hanki Desk / Office records / November 2026 / Receipt')}
-          </div>
-          <span className="font-mono text-[11px] text-[#0D5C54] font-semibold shrink-0">
-            {step < 3 ? String(step + 1) + ' / 3' : '3 / 3'}
-          </span>
+          <span className="h-3 w-3 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#28c840] ring-1 ring-black/10" />
         </div>
 
-        {/* Step 0: Home tiles */}
-        {step === 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button
-              type="button"
-              data-demo-choice="records"
-              onClick={() => handleStep0('records')}
-              className={clsx(
-                'group relative flex flex-col items-start gap-2 rounded-xl border-2 p-4 text-left transition',
-                pulseTarget
-                  ? 'border-[#D98A1A] bg-[#FFF8EB] ring-4 ring-[#D98A1A]/20'
-                  : 'border-[#0D5C54] bg-[#F2F8F6] hover:bg-[#E7F3F0]',
-              )}
-            >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0D5C54] text-white">
-                <FolderOpen className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-[#121820]">
-                  {sw ? 'Nyaraka za Ofisi' : 'Office records'}
-                </div>
-                <div className="text-[11px] text-[#45505E] mt-0.5">
-                  {sw ? 'Risiti na folda za miezi' : 'Receipts & monthly files'}
-                </div>
-              </div>
-              <span className="mt-auto inline-flex items-center gap-1 rounded-full bg-[#0D5C54] px-2 py-0.5 text-[10px] font-semibold text-white">
-                <MousePointer2 className="h-2.5 w-2.5" />
-                {sw ? 'Bofya hapa' : 'Target'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              data-demo-choice="reports"
-              onClick={() => handleStep0('reports')}
-              className="flex flex-col items-start gap-2 rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-4 text-left transition hover:border-[#C9C0B0] hover:bg-[#F3EFE6]"
-            >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#E4DED2] text-[#45505E]">
-                <FileText className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-[#121820]">
-                  {sw ? 'Taarifa za Kazi' : 'Work reports'}
-                </div>
-                <div className="text-[11px] text-[#6B7582] mt-0.5">
-                  {sw ? 'Rasimu na muhtasari' : 'Drafts & updates'}
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-demo-choice="training"
-              onClick={() => handleStep0('training')}
-              className="flex flex-col items-start gap-2 rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-4 text-left transition hover:border-[#C9C0B0] hover:bg-[#F3EFE6]"
-            >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#E4DED2] text-[#45505E]">
-                <GraduationCap className="h-4 w-4" />
-              </span>
-              <div>
-                <div className="text-sm font-semibold text-[#121820]">
-                  {sw ? 'Mafunzo' : 'Training'}
-                </div>
-                <div className="text-[11px] text-[#6B7582] mt-0.5">
-                  {sw ? 'Madarasa ya Excel' : 'Excel courses'}
-                </div>
-              </div>
-            </button>
-          </div>
-        )}
-
-        {/* Step 1: Monthly folders */}
-        {step === 1 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              data-demo-choice="oct"
-              onClick={() => handleStep1('oct')}
-              className="flex items-center justify-between rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-4 text-left transition hover:border-[#C9C0B0] hover:bg-[#F3EFE6]"
-            >
-              <div className="flex items-center gap-3">
-                <FolderOpen className="h-5 w-5 text-[#6B7582] shrink-0" />
-                <div>
-                  <div className="text-sm font-semibold text-[#121820]">
-                    {sw ? 'Oktoba 2026' : 'October 2026'}
-                  </div>
-                  <div className="text-[11px] text-[#6B7582]">
-                    {sw ? 'Jaribu kubofya uone marekebisho' : 'Click to test wrong-turn recovery'}
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-demo-choice="nov"
-              onClick={() => handleStep1('nov')}
-              className={clsx(
-                'flex items-center justify-between rounded-xl border-2 p-4 text-left transition',
-                pulseTarget
-                  ? 'border-[#D98A1A] bg-[#FFF8EB] ring-4 ring-[#D98A1A]/20'
-                  : 'border-[#0D5C54] bg-[#F2F8F6] hover:bg-[#E7F3F0]',
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <FolderOpen className="h-5 w-5 text-[#0D5C54] shrink-0" />
-                <div>
-                  <div className="text-sm font-semibold text-[#121820]">
-                    {sw ? 'Novemba 2026' : 'November 2026'}
-                  </div>
-                  <div className="text-[11px] text-[#0D5C54] font-medium">
-                    {sw ? 'Folda sahihi' : 'Target folder'}
-                  </div>
-                </div>
-              </div>
-              <MousePointer2 className="h-4 w-4 text-[#0D5C54] shrink-0" />
-            </button>
-          </div>
-        )}
-
-        {/* Step 2: Inside November 2026 */}
-        {step === 2 && (
-          <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border-2 border-[#0D5C54] bg-[#F2F8F6] p-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#0D5C54] text-white shrink-0">
-                  <ReceiptText className="h-4 w-4" />
-                </span>
-                <div>
-                  <div className="text-sm font-semibold text-[#121820]">
-                    {sw ? 'Risiti ya Malipo · Novemba 2026' : 'Payment Receipt · November 2026'}
-                  </div>
-                  <div className="text-[11px] text-[#45505E] font-mono">
-                    REF-HD-2026-11 · PDF
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                data-demo-choice="receipt"
-                onClick={() => handleStep2('receipt')}
-                className={clsx(
-                  'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition',
-                  pulseTarget
-                    ? 'bg-[#D98A1A] text-[#121820] ring-4 ring-[#D98A1A]/25'
-                    : 'bg-[#0D5C54] text-white hover:bg-[#094740]',
-                )}
-              >
-                {sw ? 'Fungua risiti' : 'View receipt'}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              data-demo-choice="summary"
-              onClick={() => handleStep2('summary')}
-              className="w-full flex items-center justify-between rounded-xl border border-[#E4DED2] bg-[#FAF8F3] px-4 py-3 text-left text-xs text-[#45505E] transition hover:bg-[#F3EFE6]"
-            >
-              <span>{sw ? 'Muhtasari wa Idara · Novemba 2026' : 'Department Summary · November 2026'}</span>
-              <span className="font-mono text-[11px] text-[#6B7582]">CSV</span>
-            </button>
-          </div>
-        )}
-
-        {/* Step 3: Done */}
-        {step === 3 && (
-          <div
-            data-demo-complete="true"
-            className="rounded-xl border border-[#BFE0D7] bg-[#EFF8F5] p-4 sm:p-5"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-[#0D5C54]">
-                <CheckCircle2 className="h-5 w-5 shrink-0" />
-                <span className="text-sm font-semibold">
-                  {sw ? 'Risiti imefunguliwa · Novemba 2026' : 'Receipt opened · November 2026'}
-                </span>
-              </div>
-              <span className="font-mono text-[11px] text-[#0D5C54]">REF-HD-2026-11</span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#2C4540]">
-              {sw
-                ? 'Hivi ndivyo Muongozo unavyowaongoza watumiaji kwenye mifumo halisi. Fungua Hanki Desk kamili ujaribu mwalimu wa lugha mbili na sauti ya kifaa.'
-                : 'This is how Muongozo guides staff inside live portals. Open the full Hanki Desk portal to try the offline bilingual tutor and all three workflows.'}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link
-                href="/live"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D5C54] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#094740]"
-              >
-                {sw ? 'Fungua Hanki Desk kamili' : 'Open full Hanki Desk'}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={reset}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D5C54] underline-offset-4 hover:underline"
-              >
-                {sw ? 'Rudia jaribio' : 'Replay demo'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Wrong-turn recovery notice */}
-        {wrongMsg && (
-          <div
-            role="status"
-            data-demo-recovery="true"
-            className="mt-3 rounded-lg border border-[#EBC78E] bg-[#FFF8EB] px-3.5 py-2.5 text-xs leading-relaxed text-[#5C3A06]"
-          >
-            <span className="font-semibold">{sw ? 'Marekebisho: ' : 'Recovery: '}</span>
-            {wrongMsg}
-          </div>
-        )}
-      </div>
-
-      {/* Muongozo Coach Bar */}
-      <div className="border-t border-[#1D2B38] bg-[#101720] px-5 py-4 text-[#F4F1EA]">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#3DDEC8]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3DDEC8]" />
-              {sw ? 'Mwongozo wa Muongozo' : 'Muongozo Coach'}
-            </div>
-            <p className="text-sm leading-snug text-[#F4F1EA]">{instructions.cue}</p>
-          </div>
+        <div className="truncate font-mono text-xs text-[#565068]">
+          Hanki Desk —{' '}
+          {step === 0
+            ? 'workspace'
+            : step === 1
+              ? 'records / payments'
+              : step === 2
+                ? 'records / nov-2026'
+                : 'receipt verified'}
         </div>
 
-        {showWhy && (
-          <p className="mt-2.5 rounded-lg border border-[#243242] bg-[#16202C] px-3 py-2 text-xs leading-relaxed text-[#C9D2DC]">
-            {instructions.why}
-          </p>
-        )}
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="hidden items-center gap-2 sm:flex">
+            <span className="font-mono text-[11px] font-medium text-[#0c7c72]">
+              {done
+                ? isSw
+                  ? 'Tayari'
+                  : 'Done'
+                : (step + 1) + ' / 3'}
+            </span>
+            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-black/10">
+              <div
+                className="h-full bg-[#0c7c72] transition-all duration-300"
+                style={{ width: progressPct + '%' }}
+              />
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() => setShowWhy((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#2A394A] bg-[#16202C] px-2.5 py-1.5 text-xs font-medium text-[#E5E9EF] transition hover:border-[#3DDEC8]/60 hover:text-white"
+            onClick={reset}
+            className="inline-flex items-center gap-1 rounded-md border border-black/10 bg-white px-2 py-1 text-[11px] font-medium text-[#565068] transition hover:text-[#090d1c]"
           >
-            <CircleHelp className="h-3.5 w-3.5 text-[#3DDEC8]" />
-            {sw ? 'Kwa nini?' : 'Why?'}
+            <RotateCcw className="h-3 w-3" />
+            {isSw ? 'Upya' : 'Reset'}
           </button>
-          {step < 3 && (
-            <button
-              type="button"
-              onClick={triggerPulse}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#2A394A] bg-[#16202C] px-2.5 py-1.5 text-xs font-medium text-[#E5E9EF] transition hover:border-[#D98A1A]/70 hover:text-white"
-            >
-              <MousePointer2 className="h-3.5 w-3.5 text-[#D98A1A]" />
-              {sw ? 'Nionyeshe' : 'Show me'}
-            </button>
+        </div>
+      </div>
+
+      {/* Window body: Hanki Desk portal + floating Muongozo coach */}
+      <div className="grid grid-cols-1 bg-[#fbfbfc] lg:grid-cols-12">
+        <div className="border-b border-black/10 p-5 sm:p-7 lg:col-span-7 lg:border-b-0 lg:border-r">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#565068]">
+                {isSw ? 'Mfumo Hai · Hanki Desk' : 'Live Portal · Hanki Desk'}
+              </div>
+              <div className="mt-0.5 text-lg font-semibold tracking-tight text-[#090d1c]">
+                {step === 0 && (isSw ? 'Chagua sehemu ya malipo' : 'Payments & Ledger')}
+                {step === 1 && (isSw ? 'Rekodi za malipo ya mwezi' : 'Monthly payment records')}
+                {step === 2 && (isSw ? 'Malipo ya Novemba 2026' : 'November 2026 payment')}
+                {step === 3 && (isSw ? 'Risiti imefunguliwa' : 'Receipt opened')}
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#c4234c]/20 bg-[#fff1f4] px-2.5 py-1 text-[11px] font-medium text-[#c4234c]">
+              <Lock className="h-3 w-3" />
+              {isSw ? 'Faragha iko hai' : 'Privacy stop'}
+            </span>
+          </div>
+
+          {step === 0 && (
+            <div className="space-y-3">
+              <button
+                type="button"
+                data-demo-choice="reports"
+                onClick={() => handleChoice('reports')}
+                className="flex w-full items-center justify-between rounded-xl border border-black/10 bg-white px-4 py-3.5 text-left transition hover:border-black/20 hover:bg-[#f7f7f9]"
+              >
+                <div>
+                  <div className="text-sm font-semibold text-[#090d1c]">
+                    {isSw ? 'Reports · Muhtasari wa mapato' : 'Reports · Monthly summaries'}
+                  </div>
+                  <div className="mt-0.5 text-xs text-[#565068]">
+                    {isSw
+                      ? 'Jumla ya mwezi bila risiti za mtu mmoja mmoja'
+                      : 'Aggregated totals without individual receipts'}
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#565068]" />
+              </button>
+
+              <button
+                type="button"
+                data-demo-choice="records"
+                onClick={() => handleChoice('records')}
+                className={
+                  'relative flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition ' +
+                  (highlight
+                    ? 'border-[#0c7c72] bg-[#ecfdf9] ring-2 ring-[#3ddec8]/60'
+                    : 'border-black/10 bg-white hover:border-black/20 hover:bg-[#f7f7f9]')
+                }
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#090d1c]">
+                    <span>{isSw ? 'Records · Rekodi za malipo' : 'Records · Payment ledger'}</span>
+                    {highlight && (
+                      <span className="rounded-full bg-[#0c7c72] px-2 py-0.5 text-[10px] font-semibold text-white">
+                        {isSw ? 'Bofya hapa' : 'Click here'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-0.5 text-xs text-[#565068]">
+                    {isSw
+                      ? 'Orodha ya malipo ya kila mwezi na risiti zake'
+                      : 'Monthly payment entries and downloadable receipts'}
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#0c7c72]" />
+              </button>
+            </div>
           )}
+
+          {step === 1 && (
+            <div className="overflow-hidden rounded-xl border border-black/10 bg-white">
+              <div className="grid grid-cols-12 border-b border-black/10 bg-[#f6f6f8] px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-[#565068]">
+                <span className="col-span-5">{isSw ? 'Mwezi' : 'Period'}</span>
+                <span className="col-span-4">{isSw ? 'Kiasi' : 'Amount'}</span>
+                <span className="col-span-3 text-right">{isSw ? 'Hali' : 'Status'}</span>
+              </div>
+
+              <button
+                type="button"
+                data-demo-choice="oct"
+                onClick={() => handleChoice('oct')}
+                className="grid w-full grid-cols-12 items-center border-b border-black/10 px-4 py-3.5 text-left text-sm transition hover:bg-[#f7f7f9]"
+              >
+                <span className="col-span-5 font-medium text-[#090d1c]">
+                  {isSw ? 'Oktoba 2026' : 'October 2026'}
+                </span>
+                <span className="col-span-4 font-mono text-xs text-[#565068]">TZS 1,840,000</span>
+                <span className="col-span-3 text-right text-xs text-[#565068]">
+                  {isSw ? 'Imelipwa' : 'Paid'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-demo-choice="nov"
+                onClick={() => handleChoice('nov')}
+                className={
+                  'grid w-full grid-cols-12 items-center px-4 py-3.5 text-left text-sm transition ' +
+                  (highlight ? 'bg-[#ecfdf9] ring-2 ring-inset ring-[#0c7c72]' : 'hover:bg-[#f7f7f9]')
+                }
+              >
+                <span className="col-span-5 flex items-center gap-2 font-semibold text-[#090d1c]">
+                  <span>{isSw ? 'Novemba 2026' : 'November 2026'}</span>
+                  {highlight && (
+                    <span className="rounded-full bg-[#0c7c72] px-2 py-0.5 text-[10px] font-semibold text-white">
+                      {isSw ? 'Lengo' : 'Next'}
+                    </span>
+                  )}
+                </span>
+                <span className="col-span-4 font-mono text-xs text-[#090d1c]">TZS 2,150,000</span>
+                <span className="col-span-3 text-right text-xs font-medium text-[#0c7c72]">
+                  {isSw ? 'Imelipwa' : 'Paid'}
+                </span>
+              </button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4 rounded-xl border border-black/10 bg-white p-4">
+              <div className="grid grid-cols-2 gap-4 border-b border-black/10 pb-4 text-xs">
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#565068]">
+                    {isSw ? 'Kumbukumbu' : 'Reference'}
+                  </div>
+                  <div className="mt-1 font-mono text-sm font-medium text-[#090d1c]">HD-2026-11-048</div>
+                </div>
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#565068]">
+                    {isSw ? 'Akaunti (Imelindwa)' : 'Account (Protected)'}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5 font-mono text-sm text-[#565068]">
+                    <Lock className="h-3.5 w-3.5 text-[#c4234c]" />
+                    <span>•••• 4821</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-xs text-[#565068]">
+                  data-mz-control=&quot;receipt&quot;
+                </span>
+                <button
+                  type="button"
+                  data-demo-choice="receipt"
+                  onClick={() => handleChoice('receipt')}
+                  className={
+                    'pill-sun inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ' +
+                    (highlight ? 'ring-2 ring-[#0c7c72] ring-offset-2' : '')
+                  }
+                >
+                  <ReceiptText className="h-4 w-4" />
+                  Open receipt
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div
+              data-demo-complete="true"
+              className="rounded-xl border border-[#0c7c72]/30 bg-[#ecfdf9] p-5"
+            >
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#0c7c72]">
+                {isSw ? 'Imekamilika · HD-2026-11-048' : 'Complete · HD-2026-11-048'}
+              </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#090d1c]">
+                {isSw
+                  ? 'Umefungua risiti ya Novemba 2026 bila kupoteza udhibiti wa taarifa zako.'
+                  : 'You opened the November 2026 receipt while keeping full control of protected fields.'}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <Link
+                  href="/live"
+                  className="pill-sun inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition"
+                >
+                  {isSw ? 'Fungua Hanki Desk kamili' : 'Open full Hanki Desk'}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="pill-silver rounded-full px-3.5 py-1.5 text-xs font-medium transition"
+                >
+                  {isSw ? 'Rudia' : 'Replay'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right pane: Muongozo floating buddy coach */}
+        <div className="flex flex-col justify-between bg-white p-5 sm:p-7 lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between border-b border-black/10 pb-3">
+              <div className="flex items-center gap-2">
+                <MuongozoLogo size={24} />
+                <span className="text-sm font-semibold tracking-tight text-[#090d1c]">
+                  muongozo coach
+                </span>
+              </div>
+              <span className="rounded-full bg-[#ecfdf9] px-2.5 py-0.5 text-[11px] font-medium text-[#0c7c72]">
+                {isSw ? 'Ndani ya kifaa' : 'On-device'}
+              </span>
+            </div>
+
+            {activeStep ? (
+              <div className="mt-4 space-y-3.5">
+                <div>
+                  <div className="text-xs font-semibold text-[#8a6200]">
+                    {isSw ? activeStep.sw.title : activeStep.en.title}
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-[#090d1c]">
+                    {isSw ? activeStep.sw.cue : activeStep.en.cue}
+                  </p>
+                </div>
+
+                {recovery && (
+                  <div
+                    data-demo-recovery="true"
+                    className="rounded-xl border border-[#c4234c]/25 bg-[#fff1f4] p-3.5 text-xs leading-relaxed text-[#090d1c]"
+                  >
+                    <div className="font-semibold text-[#c4234c]">
+                      {isSw ? 'Marekebisho ya hatua' : 'Wrong-turn recovery'}
+                    </div>
+                    <p className="mt-1">{isSw ? recovery.sw : recovery.en}</p>
+                  </div>
+                )}
+
+                {showWhy && (
+                  <div className="rounded-xl border border-black/10 bg-[#f6f6f8] p-3.5 text-xs leading-relaxed text-[#090d1c]">
+                    <div className="font-semibold text-[#0c7c72]">
+                      {isSw ? 'Kwa nini?' : 'Why this step?'}
+                    </div>
+                    <p className="mt-1">{isSw ? activeStep.sw.why : activeStep.en.why}</p>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowWhy((v) => !v)}
+                    className={
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ' +
+                      (showWhy
+                        ? 'border-[#0c7c72] bg-[#ecfdf9] text-[#0c7c72]'
+                        : 'border-black/15 bg-white text-[#565068] hover:text-[#090d1c]')
+                    }
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    {isSw ? 'Kwa nini?' : 'Why?'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHighlight((v) => !v)}
+                    className={
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ' +
+                      (highlight
+                        ? 'border-[#0c7c72] bg-[#ecfdf9] text-[#0c7c72]'
+                        : 'border-black/15 bg-white text-[#565068] hover:text-[#090d1c]')
+                    }
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    {isSw ? 'Nionyeshe' : 'Show me'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm leading-relaxed text-[#565068]">
+                {isSw
+                  ? 'Hatua zote 3 zimehakikiwa. Hali ya Solo chuoni hurudia zoezi bila alama za msaada.'
+                  : 'All 3 steps verified. Solo mode in Academy repeats this task with fresh data and no highlights.'}
+              </p>
+            )}
+          </div>
+
+          <div className="mt-5 border-t border-black/10 pt-3 text-xs text-[#565068]">
+            {isSw
+              ? 'Jaribu kubofya Reports au Oktoba uone marekebisho ya papo hapo.'
+              : 'Try clicking Reports or October to see instant wrong-turn recovery.'}
+          </div>
         </div>
       </div>
     </div>

@@ -2,217 +2,172 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import clsx from 'clsx';
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  FileSearch,
-  Layers,
-  MessageSquareText,
-  MonitorPlay,
-  ShieldAlert,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { modulesCopy, t, type Lang, type ModuleItem } from './copy';
 
-function ModuleVisual({ id, lang }: { id: ModuleItem['id']; lang: Lang }) {
-  const sw = lang === 'sw';
-
-  if (id === 'academy') {
-    return (
-      <div className="rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-mono text-[#0D5C54] font-semibold">ACADEMY · 2 MODES</span>
-          <span className="rounded-full bg-white border border-[#E4DED2] px-2.5 py-0.5 text-[11px] text-[#45505E]">
-            {sw ? 'Hifadhi rasimu ya taarifa' : 'Save a progress draft'}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="rounded-lg border border-[#0D5C54]/30 bg-white p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#0D5C54]">
-              {sw ? '1. Kuongozwa' : '1. Guided'}
-            </div>
-            <p className="mt-1.5 text-xs text-[#45505E] leading-relaxed">
-              {sw
-                ? 'Vitufe vilivyoangaziwa, maelezo ya "Kwa nini?", na kusikiliza kwa sauti.'
-                : 'Highlighted targets, "Why?" explanations, and optional local speech.'}
-            </p>
-            <div className="mt-3 font-mono text-[11px] text-[#6B7582]">
-              {sw ? 'Makosa · 0 · Hatua 4/4' : 'Mistakes · 0 · Step 4/4'}
-            </div>
-          </div>
-          <div className="rounded-lg border border-[#E4DED2] bg-white p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#121820]">
-              {sw ? '2. Kujitegemea' : '2. Solo'}
-            </div>
-            <p className="mt-1.5 text-xs text-[#45505E] leading-relaxed">
-              {sw
-                ? 'Taarifa tofauti bila alama za msaada. Vidokezo huhesabiwa kwa uwazi.'
-                : 'Fresh data with zero highlights. Requested hints are counted honestly.'}
-            </p>
-            <div className="mt-3 font-mono text-[11px] text-[#0D5C54] font-medium">
-              {sw ? 'Umeweza mwenyewe ✓' : 'Completed on your own ✓'}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'live') {
-    return (
-      <div className="rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-5 space-y-3.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-mono text-[#0D5C54] font-semibold">HANKI DESK · LIVE</span>
-          <span className="font-mono text-[11px] text-[#6B7582]">/live</span>
-        </div>
-        <div className="rounded-lg border border-[#E4DED2] bg-white p-4 space-y-2.5">
-          <div className="text-xs font-medium text-[#121820]">
-            {sw ? 'Swali la mwanafunzi:' : 'Learner asks locally:'}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            <span className="rounded-md bg-[#F2F8F6] border border-[#C7DFD9] px-2.5 py-1 text-xs font-medium text-[#0D5C54]">
-              &ldquo;Kwa nini Novemba?&rdquo;
-            </span>
-            <span className="rounded-md bg-[#FAF8F3] border border-[#E4DED2] px-2.5 py-1 text-xs text-[#45505E]">
-              &ldquo;Sioni kitufe&rdquo;
-            </span>
-          </div>
-          <div className="border-t border-[#EEEAE0] pt-2.5 text-xs text-[#45505E] leading-relaxed">
-            {sw
-              ? 'Utambuzi wa ndani hutambua kazi zote tatu na kutoa maelezo yaliyohakikiwa — hakuna ufunguo wa AI unaohitajika.'
-              : 'Local phrase matching recognises all built-in tasks and retrieves reviewed explanations — no AI key required.'}
-          </div>
-        </div>
-        <div className="flex items-center gap-2 rounded-lg border border-[#EBC78E] bg-[#FFF8EB] px-3 py-2 text-[11px] text-[#5C3A06]">
-          <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-          {sw
-            ? 'Husimama kiotomatiki kwenye kurasa za faragha na nenosiri.'
-            : 'Automatically pauses on protected and sensitive screens.'}
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'copilot') {
-    return (
-      <div className="rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-mono text-[#0D5C54] font-semibold">COPILOT · SDK</span>
-          <span className="font-mono text-[11px] text-[#6B7582]">muongozo.js</span>
-        </div>
-        <div className="rounded-lg border border-[#1D2B38] bg-[#101720] p-4 text-[#F4F1EA] space-y-3">
-          <div className="flex items-center gap-2 text-xs text-[#C9D2DC]">
-            <MessageSquareText className="h-3.5 w-3.5 text-[#3DDEC8] shrink-0" />
-            <span>&ldquo;Nataka kuandaa taarifa ya mwezi&rdquo;</span>
-          </div>
-          <div className="rounded-md bg-[#182330] border border-[#283747] p-3 text-xs space-y-1.5">
-            <div className="text-[#3DDEC8] font-mono text-[10px] uppercase">
-              {sw ? 'Mwongozo uliopendekezwa · v1' : 'Matched guide · v1'}
-            </div>
-            <div className="font-medium text-white">
-              {sw ? 'Andaa rasimu ya taarifa ya mwezi' : 'Prepare monthly progress report'}
-            </div>
-            <div className="text-[11px] text-[#9FB0C2]">
-              {sw
-                ? 'Hukumbuka hatua yako na kuweka kitufe cha kurudi ukikosea.'
-                : 'Tracks per-version progress and shows a marked return pointer on wrong turns.'}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'knowledge') {
-    return (
-      <div className="rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-mono text-[#0D5C54] font-semibold">KNOWLEDGE · CITED</span>
-          <span className="font-mono text-[11px] text-[#6B7582]">Workplace → Knowledge</span>
-        </div>
-        <div className="rounded-lg border border-[#C7DFD9] bg-white p-3.5 space-y-1.5">
-          <div className="text-[11px] font-semibold text-[#0D5C54]">
-            Q: &ldquo;Ninawezaje kuona rekodi ya mzigo wa Moshi?&rdquo;
-          </div>
-          <p className="text-xs text-[#45505E] leading-relaxed">
-            {sw
-              ? 'Jibu lenye nukuu halisi kutoka mwongozo wa ghala ulioidhinishwa + kiungo cha moja kwa moja cha mazoezi.'
-              : 'Answered with an exact citation from the approved warehouse guide + a direct link to pair with the live guide.'}
-          </p>
-        </div>
-        <div className="rounded-lg border border-[#E4DED2] bg-white p-3.5 space-y-1">
-          <div className="text-[11px] font-semibold text-[#6B7582]">
-            Q: &ldquo;Ninaombaje likizo?&rdquo;
-          </div>
-          <p className="text-xs text-[#6B7582]">
-            {sw
-              ? 'Hukataa kwa uwazi (hakuna chanzo kilichoidhinishwa) na kupendekeza kuwasiliana na Msaada wa mkufunzi.'
-              : 'Explicitly declines (no approved source) and offers trainer handoff in Support.'}
-          </p>
-        </div>
-      </div>
-    );
-  }
+function ModuleWindow({ id, lang }: { id: ModuleItem['id']; lang: Lang }) {
+  const isSw = lang === 'sw';
 
   return (
-    <div className="rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-5 space-y-3">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-mono text-[#0D5C54] font-semibold">STUDIO · TEACH MUONGOZO</span>
-        <span className="font-mono text-[11px] text-[#6B7582]">max 12 steps</span>
+    <div className="os-window-sm overflow-hidden rounded-xl">
+      <div className="flex items-center justify-between border-b border-black/10 bg-[#f4f4f6] px-3.5 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+        </div>
+        <span className="font-mono text-[11px] text-[#565068]">
+          {id === 'academy' && 'muongozo / academy'}
+          {id === 'live' && 'hanki-desk / live-tutor'}
+          {id === 'copilot' && 'muongozo.js / copilot'}
+          {id === 'knowledge' && 'workplace / knowledge'}
+          {id === 'studio' && 'studio / teach-muongozo'}
+        </span>
+        <span className="w-8" />
       </div>
-      <div className="space-y-2">
-        {[
-          { app: 'warehouse-v1', name: 'Hanki Warehouse', status: sw ? 'Imechapishwa' : 'Published' },
-          { app: 'inventory-v1', name: 'Stock lookup', status: sw ? 'Kiolezo' : 'Template' },
-          { app: 'dispatch-v1', name: 'Dispatch register', status: sw ? 'Kiolezo' : 'Template' },
-        ].map((item) => (
-          <div
-            key={item.app}
-            className="flex items-center justify-between rounded-lg border border-[#E4DED2] bg-white px-3.5 py-2.5 text-xs"
-          >
-            <div>
-              <span className="font-semibold text-[#121820]">{item.name}</span>
-              <span className="ml-2 font-mono text-[11px] text-[#6B7582]">{item.app}</span>
+
+      <div className="bg-white p-5">
+        {id === 'academy' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#0c7c72]/30 bg-[#ecfdf9] p-4">
+                <div className="text-[11px] font-semibold text-[#0c7c72]">
+                  {isSw ? 'Hatua 1 · Kuongozwa' : 'Mode 1 · Guided'}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#090d1c]">
+                  {isSw
+                    ? 'Vitufe vilivyoangaziwa, maelezo ya "Kwa nini?", na sauti ya kifaa.'
+                    : 'Highlighted controls, "Why?" rationales, and local device speech.'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-black/10 bg-[#f8f8fa] p-4">
+                <div className="text-[11px] font-semibold text-[#8a6200]">
+                  {isSw ? 'Hatua 2 · Peke yako' : 'Mode 2 · Solo'}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#565068]">
+                  {isSw
+                    ? 'Taarifa mpya bila alama; makosa na vidokezo huhesabiwa.'
+                    : 'Fresh data, zero highlights; mistakes and hints counted locally.'}
+                </p>
+              </div>
             </div>
-            <span className="rounded-full bg-[#EDF5F3] px-2 py-0.5 text-[10px] font-semibold text-[#0D5C54]">
-              {item.status}
-            </span>
+            <div className="flex items-center justify-between border-t border-black/10 pt-3 font-mono text-xs text-[#565068]">
+              <span>muongozo.academy.v1</span>
+              <span className="font-semibold text-[#090d1c]">0 mistakes · 0 hints</span>
+            </div>
           </div>
-        ))}
-      </div>
-      <div className="text-[11px] text-[#45505E]">
-        {sw
-          ? 'Rekodi ndani ya mfumo → Hakiki na hariri lugha mbili → Jaribu kama mwanafunzi → Chapisha.'
-          : 'Demonstrate in app → Review & edit bilingual cues → Rehearse as learner → Publish version.'}
+        )}
+
+        {id === 'live' && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm font-medium text-[#090d1c]">
+              &ldquo;Kwa nini Novemba?&rdquo;
+            </div>
+            <div className="rounded-xl border border-[#0c7c72]/25 bg-[#ecfdf9] p-4 text-xs leading-relaxed text-[#090d1c]">
+              <div className="font-semibold text-[#0c7c72]">
+                {isSw ? 'Mwalimu wa ndani (bila ufunguo wa AI)' : 'On-device tutor (no AI key)'}
+              </div>
+              <p className="mt-1">
+                {isSw
+                  ? 'Novemba 2026 ndio mwezi unaokaguliwa. Ukifungua Oktoba, Muongozo utakurejesha bila kufuta kazi yako.'
+                  : 'November 2026 is the active period. Opening October returns you safely without clearing your work.'}
+              </p>
+            </div>
+            <div className="flex items-center justify-between pt-1 font-mono text-xs text-[#565068]">
+              <span>data-mz-sensitive=&quot;true&quot;</span>
+              <span className="font-medium text-[#c4234c]">Coach paused</span>
+            </div>
+          </div>
+        )}
+
+        {id === 'copilot' && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm text-[#090d1c]">
+              &ldquo;Nataka kuandaa taarifa ya mwezi&rdquo;
+            </div>
+            <div className="rounded-xl border border-[#f5b301]/50 bg-[#fffbeb] p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#8a6200]">
+                <span>Matched guide · v2</span>
+                <span>5 steps</span>
+              </div>
+              <div className="mt-1 text-sm font-semibold text-[#090d1c]">
+                {isSw ? 'Kuandaa na kuhifadhi rasimu ya taarifa' : 'Prepare & save monthly progress draft'}
+              </div>
+              <p className="mt-1 text-xs text-[#565068]">
+                {isSw
+                  ? 'Hujibu maswali ya hatua ("Kwa nini 42?") na kufuatilia toleo.'
+                  : 'Answers step questions ("Kwa nini 42?") and tracks versioned progress.'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {id === 'knowledge' && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm font-medium text-[#090d1c]">
+              Ninawezaje kuona rekodi ya mzigo wa Moshi?
+            </div>
+            <div className="rounded-xl border border-[#0c7c72]/25 bg-[#ecfdf9] p-4 text-xs leading-relaxed text-[#090d1c]">
+              <div className="flex items-center justify-between font-semibold text-[#0c7c72]">
+                <span>Approved passage</span>
+                <span className="font-mono text-[#565068]">SOP-Dispatch.pdf §3.2</span>
+              </div>
+              <p className="mt-1.5">
+                {isSw
+                  ? 'Fungua Daftari la Safari, chagua kituo cha Moshi, kisha kagua katoni 42 kabla ya kuthibitisha.'
+                  : 'Open the Dispatch register, filter by Moshi depot, and verify the 42-carton count before signing off.'}
+              </p>
+            </div>
+            <div className="flex items-center justify-between pt-1 text-xs text-[#565068]">
+              <span>Uncovered topic?</span>
+              <span className="font-medium text-[#c4234c]">Refuses &amp; escalates to Support</span>
+            </div>
+          </div>
+        )}
+
+        {id === 'studio' && (
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-xl border border-black/10">
+              {[
+                { name: 'Hanki Warehouse', status: 'Published · v3', tone: 'text-[#0c7c72]' },
+                { name: 'Stock lookup', status: 'In review · v1', tone: 'text-[#8a6200]' },
+                { name: 'Dispatch register', status: 'Control changed', tone: 'text-[#c4234c]' },
+              ].map((row, idx) => (
+                <div
+                  key={row.name}
+                  className={
+                    'flex items-center justify-between bg-white px-4 py-3 text-xs ' +
+                    (idx !== 0 ? 'border-t border-black/10' : '')
+                  }
+                >
+                  <span className="font-semibold text-[#090d1c]">{row.name}</span>
+                  <span className={'font-mono font-medium ' + row.tone}>{row.status}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between pt-1 font-mono text-xs text-[#565068]">
+              <span>up to 12 recorded steps</span>
+              <span>exports standalone .html</span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-const moduleIcons: Record<ModuleItem['id'], typeof BookOpen> = {
-  academy: BookOpen,
-  live: MonitorPlay,
-  copilot: Sparkles,
-  knowledge: FileSearch,
-  studio: Layers,
-};
-
-export default function ModuleExplorer({ lang }: { lang: Lang }) {
+export function ModuleExplorer({ lang }: { lang: Lang }) {
   const [activeId, setActiveId] = useState<ModuleItem['id']>('academy');
   const active = modulesCopy.items.find((m) => m.id === activeId) ?? modulesCopy.items[0];
 
   return (
     <div>
-      {/* Tab strip */}
       <div
         role="tablist"
         aria-label={t(lang, modulesCopy.eyebrow)}
-        className="flex flex-wrap gap-2 border-b border-[#DED7C9] pb-4"
+        className="mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-black/10 bg-white p-1 shadow-sm"
       >
         {modulesCopy.items.map((item) => {
-          const Icon = moduleIcons[item.id];
           const selected = item.id === active.id;
           return (
             <button
@@ -222,69 +177,51 @@ export default function ModuleExplorer({ lang }: { lang: Lang }) {
               aria-selected={selected}
               data-module-tab={item.id}
               onClick={() => setActiveId(item.id)}
-              className={clsx(
-                'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition',
-                selected
-                  ? 'bg-[#121820] text-[#F6F3EC]'
-                  : 'bg-white border border-[#E4DED2] text-[#45505E] hover:border-[#C5BCAB] hover:text-[#121820]',
-              )}
+              className={
+                'whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ' +
+                (selected
+                  ? 'bg-[#090d1c] text-[#f4f1ea] shadow-sm'
+                  : 'text-[#565068] hover:text-[#090d1c]')
+              }
             >
-              <Icon className="h-4 w-4" />
               {t(lang, item.label)}
             </button>
           );
         })}
       </div>
 
-      {/* Active panel */}
-      <div
-        role="tabpanel"
-        className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-      >
-        <div className="lg:col-span-6 space-y-5">
-          <div className="inline-flex items-center gap-2 font-mono text-xs text-[#0D5C54]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0D5C54]" />
-            {active.routeLabel}
-          </div>
-          <h3 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-[#121820] leading-tight">
+      <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <div className="font-mono text-xs text-[#0c7c72]">{active.routeLabel}</div>
+          <h3 className="mt-2 text-2xl font-medium tracking-[-0.03em] text-[#090d1c]">
             {t(lang, active.headline)}
           </h3>
-          <p className="text-[15px] leading-relaxed text-[#45505E]">
+          <p className="mt-3 text-sm leading-relaxed text-[#565068]">
             {t(lang, active.summary)}
           </p>
-          <ul className="space-y-2.5 pt-1">
-            {active.bullets.map((b) => (
-              <li key={b.en} className="flex items-start gap-2.5 text-sm text-[#26303D]">
-                <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E3F1EE] text-[#0D5C54]">
-                  <Check className="h-2.5 w-2.5 stroke-[3]" />
-                </span>
-                <span>{t(lang, b)}</span>
+
+          <ul className="mt-5 space-y-2 text-sm text-[#090d1c]">
+            {active.bullets.map((b, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f5b301]" />
+                <span className="text-[#565068]">{t(lang, b)}</span>
               </li>
             ))}
           </ul>
-          <div className="pt-2">
-            {active.route.endsWith('.html') ? (
-              <a
-                href={active.route}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0D5C54] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#094740]"
-              >
-                {t(lang, active.cta)}
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            ) : (
-              <Link
-                href={active.route}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0D5C54] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#094740]"
-              >
-                {t(lang, active.cta)}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
+
+          <div className="mt-6">
+            <Link
+              href={active.route}
+              className="pill-silver inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium transition"
+            >
+              {t(lang, active.cta)}
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
 
-        <div className="lg:col-span-6">
-          <ModuleVisual id={active.id} lang={lang} />
+        <div className="lg:col-span-7">
+          <ModuleWindow id={active.id} lang={lang} />
         </div>
       </div>
     </div>

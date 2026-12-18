@@ -10,7 +10,8 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'ui-serif', 'Georgia', 'serif'],
+        display: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
+        serif: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
@@ -21,6 +22,21 @@ const config: Config = {
           500: '#6366f1',
           600: '#4f46e5',
           700: '#4338ca',
+        },
+        hanki: {
+          bg: '#090d1c',
+          card: '#10162b',
+          secondary: '#1a2138',
+          muted: '#141a2e',
+          accent: '#1d2540',
+          border: '#2a3148',
+          input: '#343c58',
+          ink: '#f4f1ea',
+          sub: '#b7b3c9',
+          sun: '#f5b301',
+          sunInk: '#1a1300',
+          lake: '#3ddec8',
+          hib: '#ff5d7a',
         },
       },
       animation: {
