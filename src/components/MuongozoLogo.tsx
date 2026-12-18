@@ -1,5 +1,5 @@
 export function MuongozoLogo({
-  size = 32,
+  size = 28,
   className = '',
 }: {
   size?: number;
@@ -13,16 +13,7 @@ export function MuongozoLogo({
       aria-hidden="true"
       className={className}
     >
-      <rect
-        x="0.75"
-        y="0.75"
-        width="38.5"
-        height="38.5"
-        rx="11.25"
-        fill="#10162b"
-        stroke="#2a3148"
-        strokeWidth="1.5"
-      />
+      <rect width="40" height="40" rx="12" fill="#090d1c" />
       <path
         d="M7 29V10l13 13 13-13v19"
         stroke="#f4f1ea"

@@ -5,189 +5,152 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { modulesCopy, t, type Lang, type ModuleItem } from './copy';
 
-function ModulePreview({ id, lang }: { id: ModuleItem['id']; lang: Lang }) {
+function ModuleWindow({ id, lang }: { id: ModuleItem['id']; lang: Lang }) {
   const isSw = lang === 'sw';
 
-  if (id === 'academy') {
-    return (
-      <div className="flex h-full flex-col justify-between rounded-md border border-hanki-border bg-hanki-bg p-5">
-        <div>
-          <div className="flex items-center justify-between border-b border-hanki-border pb-3 font-mono text-xs">
-            <span className="text-hanki-ink">muongozo / academy</span>
-            <span className="text-hanki-lake">GUIDED → SOLO</span>
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded border border-hanki-lake/50 bg-hanki-lake/10 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-hanki-lake">
-                {isSw ? 'Njia ya 1' : 'Mode 01'}
-              </div>
-              <div className="mt-1 text-sm font-semibold text-hanki-ink">
-                {isSw ? 'Kuongozwa (Guided)' : 'Guided practice'}
-              </div>
-              <p className="mt-1 text-xs text-hanki-sub">
-                {isSw
-                  ? 'Alama za vitufe, maelezo ya "Kwa nini?", na sauti ya kifaa.'
-                  : 'Control highlights, "Why?" explanations, and device speech.'}
-              </p>
-            </div>
-            <div className="rounded border border-hanki-border bg-hanki-card p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-hanki-sun">
-                {isSw ? 'Njia ya 2' : 'Mode 02'}
-              </div>
-              <div className="mt-1 text-sm font-semibold text-hanki-ink">
-                {isSw ? 'Peke yako (Solo)' : 'Solo mastery'}
-              </div>
-              <p className="mt-1 text-xs text-hanki-sub">
-                {isSw
-                  ? 'Taarifa mpya bila alama; makosa na vidokezo huhesabiwa.'
-                  : 'Fresh data, no highlights; mistakes and hints tracked locally.'}
-              </p>
-            </div>
-          </div>
+  return (
+    <div className="os-window-sm overflow-hidden rounded-xl">
+      <div className="flex items-center justify-between border-b border-black/10 bg-[#f4f4f6] px-3.5 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
         </div>
-        <div className="mt-5 flex items-center justify-between border-t border-hanki-border pt-3 font-mono text-xs text-hanki-sub">
-          <span>localStorage: muongozo.academy.v1</span>
-          <span className="text-hanki-ink">0 mistakes · 0 hints</span>
-        </div>
+        <span className="font-mono text-[11px] text-[#565068]">
+          {id === 'academy' && 'muongozo / academy'}
+          {id === 'live' && 'hanki-desk / live-tutor'}
+          {id === 'copilot' && 'muongozo.js / copilot'}
+          {id === 'knowledge' && 'workplace / knowledge'}
+          {id === 'studio' && 'studio / teach-muongozo'}
+        </span>
+        <span className="w-8" />
       </div>
-    );
-  }
 
-  if (id === 'live') {
-    return (
-      <div className="flex h-full flex-col justify-between rounded-md border border-hanki-border bg-hanki-bg p-5">
-        <div>
-          <div className="flex items-center justify-between border-b border-hanki-border pb-3 font-mono text-xs">
-            <span className="text-hanki-ink">hanki-desk / live-tutor</span>
-            <span className="text-hanki-lake">NO API KEY</span>
-          </div>
-          <div className="mt-4 space-y-3">
-            <div className="rounded border border-hanki-border bg-hanki-card p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-hanki-sub">
-                {isSw ? 'Swali la mwanafunzi' : 'Learner question'}
+      <div className="bg-white p-5">
+        {id === 'academy' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#0c7c72]/30 bg-[#ecfdf9] p-4">
+                <div className="text-[11px] font-semibold text-[#0c7c72]">
+                  {isSw ? 'Hatua 1 · Kuongozwa' : 'Mode 1 · Guided'}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#090d1c]">
+                  {isSw
+                    ? 'Vitufe vilivyoangaziwa, maelezo ya "Kwa nini?", na sauti ya kifaa.'
+                    : 'Highlighted controls, "Why?" rationales, and local device speech.'}
+                </p>
               </div>
-              <div className="mt-1 text-sm font-medium text-hanki-ink">
-                &ldquo;Kwa nini Novemba?&rdquo;
+              <div className="rounded-xl border border-black/10 bg-[#f8f8fa] p-4">
+                <div className="text-[11px] font-semibold text-[#8a6200]">
+                  {isSw ? 'Hatua 2 · Peke yako' : 'Mode 2 · Solo'}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#565068]">
+                  {isSw
+                    ? 'Taarifa mpya bila alama; makosa na vidokezo huhesabiwa.'
+                    : 'Fresh data, zero highlights; mistakes and hints counted locally.'}
+                </p>
               </div>
             </div>
-            <div className="rounded border border-hanki-lake/40 bg-hanki-lake/10 p-3.5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-hanki-lake">
-                {isSw ? 'Jibu la mwalimu wa ndani' : 'Local tutor response'}
+            <div className="flex items-center justify-between border-t border-black/10 pt-3 font-mono text-xs text-[#565068]">
+              <span>muongozo.academy.v1</span>
+              <span className="font-semibold text-[#090d1c]">0 mistakes · 0 hints</span>
+            </div>
+          </div>
+        )}
+
+        {id === 'live' && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm font-medium text-[#090d1c]">
+              &ldquo;Kwa nini Novemba?&rdquo;
+            </div>
+            <div className="rounded-xl border border-[#0c7c72]/25 bg-[#ecfdf9] p-4 text-xs leading-relaxed text-[#090d1c]">
+              <div className="font-semibold text-[#0c7c72]">
+                {isSw ? 'Mwalimu wa ndani (bila ufunguo wa AI)' : 'On-device tutor (no AI key)'}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-hanki-ink">
+              <p className="mt-1">
                 {isSw
-                  ? 'Novemba 2026 ndio mwezi unaokaguliwa kwenye zoezi hili. Ukifungua Oktoba, Muongozo utakurejesha bila kufuta kazi yako.'
-                  : 'November 2026 is the active period for this task. Opening October triggers an automatic return cue without erasing your input.'}
+                  ? 'Novemba 2026 ndio mwezi unaokaguliwa. Ukifungua Oktoba, Muongozo utakurejesha bila kufuta kazi yako.'
+                  : 'November 2026 is the active period. Opening October returns you safely without clearing your work.'}
               </p>
             </div>
+            <div className="flex items-center justify-between pt-1 font-mono text-xs text-[#565068]">
+              <span>data-mz-sensitive=&quot;true&quot;</span>
+              <span className="font-medium text-[#c4234c]">Coach paused</span>
+            </div>
           </div>
-        </div>
-        <div className="mt-5 flex items-center justify-between border-t border-hanki-border pt-3 font-mono text-xs text-hanki-sub">
-          <span>data-mz-sensitive=&quot;true&quot;</span>
-          <span className="text-hanki-hib">Coach paused</span>
-        </div>
-      </div>
-    );
-  }
+        )}
 
-  if (id === 'copilot') {
-    return (
-      <div className="flex h-full flex-col justify-between rounded-md border border-hanki-border bg-hanki-bg p-5">
-        <div>
-          <div className="flex items-center justify-between border-b border-hanki-border pb-3 font-mono text-xs">
-            <span className="text-hanki-ink">muongozo.js · copilot</span>
-            <span className="text-hanki-sun">INTENT MATCH</span>
-          </div>
-          <div className="mt-4 space-y-3">
-            <div className="rounded border border-hanki-border bg-hanki-card px-3.5 py-2.5 text-sm text-hanki-ink">
+        {id === 'copilot' && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm text-[#090d1c]">
               &ldquo;Nataka kuandaa taarifa ya mwezi&rdquo;
             </div>
-            <div className="rounded border border-hanki-sun/40 bg-hanki-sun/10 p-3.5">
-              <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-hanki-sun">Matched guide · v2</span>
-                <span className="text-hanki-ink">5 steps</span>
+            <div className="rounded-xl border border-[#f5b301]/50 bg-[#fffbeb] p-4">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#8a6200]">
+                <span>Matched guide · v2</span>
+                <span>5 steps</span>
               </div>
-              <div className="mt-1.5 text-sm font-medium text-hanki-ink">
+              <div className="mt-1 text-sm font-semibold text-[#090d1c]">
                 {isSw ? 'Kuandaa na kuhifadhi rasimu ya taarifa' : 'Prepare & save monthly progress draft'}
               </div>
-              <div className="mt-1 text-xs text-hanki-sub">
+              <p className="mt-1 text-xs text-[#565068]">
                 {isSw
                   ? 'Hujibu maswali ya hatua ("Kwa nini 42?") na kufuatilia toleo.'
                   : 'Answers step questions ("Kwa nini 42?") and tracks versioned progress.'}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="mt-5 flex items-center justify-between border-t border-hanki-border pt-3 font-mono text-xs text-hanki-sub">
-          <span>embed: /muongozo.js</span>
-          <span className="text-hanki-lake">Paired app ready</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (id === 'knowledge') {
-    return (
-      <div className="flex h-full flex-col justify-between rounded-md border border-hanki-border bg-hanki-bg p-5">
-        <div>
-          <div className="flex items-center justify-between border-b border-hanki-border pb-3 font-mono text-xs">
-            <span className="text-hanki-ink">workplace / knowledge</span>
-            <span className="text-hanki-lake">APPROVED SOURCES ONLY</span>
-          </div>
-          <div className="mt-4 space-y-3">
-            <div className="rounded border border-hanki-border bg-hanki-card px-3.5 py-2.5 text-sm text-hanki-ink">
-              Ninawezaje kuona rekodi ya mzigo wa Moshi?
-            </div>
-            <div className="rounded border border-hanki-border bg-hanki-card p-3.5">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
-                <span className="text-hanki-lake">Cited passage · Approved</span>
-                <span className="text-hanki-sub">SOP-Dispatch.pdf §3.2</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-hanki-ink">
-                {isSw
-                  ? 'Fungua Daftari la Safari, chagua kituo cha Moshi, kisha kagua namba ya katoni 42 kabla ya kuthibitisha.'
-                  : 'Open the Dispatch register, filter by Moshi depot, and verify the 42-carton count before signing off.'}
               </p>
             </div>
           </div>
-        </div>
-        <div className="mt-5 flex items-center justify-between border-t border-hanki-border pt-3 font-mono text-xs text-hanki-sub">
-          <span>Uncovered topic?</span>
-          <span className="text-hanki-hib">Refuses &amp; escalates to Support</span>
-        </div>
-      </div>
-    );
-  }
+        )}
 
-  return (
-    <div className="flex h-full flex-col justify-between rounded-md border border-hanki-border bg-hanki-bg p-5">
-      <div>
-        <div className="flex items-center justify-between border-b border-hanki-border pb-3 font-mono text-xs">
-          <span className="text-hanki-ink">studio / teach-muongozo</span>
-          <span className="text-hanki-sun">UP TO 12 STEPS</span>
-        </div>
-        <div className="mt-4 overflow-hidden rounded border border-hanki-border">
-          {[
-            { name: 'Hanki Warehouse', status: 'Published · v3', tone: 'text-hanki-lake' },
-            { name: 'Stock lookup', status: 'In review · v1', tone: 'text-hanki-sun' },
-            { name: 'Dispatch register', status: 'Control changed', tone: 'text-hanki-hib' },
-          ].map((row, idx) => (
-            <div
-              key={row.name}
-              className={
-                'flex items-center justify-between bg-hanki-card px-3.5 py-2.5 text-xs ' +
-                (idx !== 0 ? 'border-t border-hanki-border' : '')
-              }
-            >
-              <span className="font-medium text-hanki-ink">{row.name}</span>
-              <span className={'font-mono ' + row.tone}>{row.status}</span>
+        {id === 'knowledge' && (
+          <div className="space-y-3">
+            <div className="rounded-xl border border-black/10 bg-[#f8f8fa] px-4 py-3 text-sm font-medium text-[#090d1c]">
+              Ninawezaje kuona rekodi ya mzigo wa Moshi?
             </div>
-          ))}
-        </div>
-      </div>
-      <div className="mt-5 flex items-center justify-between border-t border-hanki-border pt-3 font-mono text-xs text-hanki-sub">
-        <span>export: standalone .html</span>
-        <span className="text-hanki-ink">EN + SW cues</span>
+            <div className="rounded-xl border border-[#0c7c72]/25 bg-[#ecfdf9] p-4 text-xs leading-relaxed text-[#090d1c]">
+              <div className="flex items-center justify-between font-semibold text-[#0c7c72]">
+                <span>Approved passage</span>
+                <span className="font-mono text-[#565068]">SOP-Dispatch.pdf §3.2</span>
+              </div>
+              <p className="mt-1.5">
+                {isSw
+                  ? 'Fungua Daftari la Safari, chagua kituo cha Moshi, kisha kagua katoni 42 kabla ya kuthibitisha.'
+                  : 'Open the Dispatch register, filter by Moshi depot, and verify the 42-carton count before signing off.'}
+              </p>
+            </div>
+            <div className="flex items-center justify-between pt-1 text-xs text-[#565068]">
+              <span>Uncovered topic?</span>
+              <span className="font-medium text-[#c4234c]">Refuses &amp; escalates to Support</span>
+            </div>
+          </div>
+        )}
+
+        {id === 'studio' && (
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-xl border border-black/10">
+              {[
+                { name: 'Hanki Warehouse', status: 'Published · v3', tone: 'text-[#0c7c72]' },
+                { name: 'Stock lookup', status: 'In review · v1', tone: 'text-[#8a6200]' },
+                { name: 'Dispatch register', status: 'Control changed', tone: 'text-[#c4234c]' },
+              ].map((row, idx) => (
+                <div
+                  key={row.name}
+                  className={
+                    'flex items-center justify-between bg-white px-4 py-3 text-xs ' +
+                    (idx !== 0 ? 'border-t border-black/10' : '')
+                  }
+                >
+                  <span className="font-semibold text-[#090d1c]">{row.name}</span>
+                  <span className={'font-mono font-medium ' + row.tone}>{row.status}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between pt-1 font-mono text-xs text-[#565068]">
+              <span>up to 12 recorded steps</span>
+              <span>exports standalone .html</span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -202,7 +165,7 @@ export function ModuleExplorer({ lang }: { lang: Lang }) {
       <div
         role="tablist"
         aria-label={t(lang, modulesCopy.eyebrow)}
-        className="flex gap-1 overflow-x-auto border-b border-hanki-border"
+        className="mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-black/10 bg-white p-1 shadow-sm"
       >
         {modulesCopy.items.map((item) => {
           const selected = item.id === active.id;
@@ -215,44 +178,41 @@ export function ModuleExplorer({ lang }: { lang: Lang }) {
               data-module-tab={item.id}
               onClick={() => setActiveId(item.id)}
               className={
-                'relative whitespace-nowrap px-4 py-3 text-sm font-medium transition ' +
-                (selected ? 'text-hanki-ink' : 'text-hanki-sub hover:text-hanki-ink')
+                'whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ' +
+                (selected
+                  ? 'bg-[#090d1c] text-[#f4f1ea] shadow-sm'
+                  : 'text-[#565068] hover:text-[#090d1c]')
               }
             >
               {t(lang, item.label)}
-              {selected && (
-                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-hanki-sun" aria-hidden="true" />
-              )}
             </button>
           );
         })}
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-8 rounded-lg border border-hanki-border bg-hanki-card p-6 sm:p-8 lg:grid-cols-12">
-        <div className="flex flex-col justify-between lg:col-span-5">
-          <div>
-            <div className="font-mono text-xs text-hanki-lake">{active.routeLabel}</div>
-            <h3 className="mt-2 font-display text-2xl font-medium leading-tight tracking-tight text-hanki-ink">
-              {t(lang, active.headline)}
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-hanki-sub">
-              {t(lang, active.summary)}
-            </p>
+      <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <div className="font-mono text-xs text-[#0c7c72]">{active.routeLabel}</div>
+          <h3 className="mt-2 text-2xl font-medium tracking-[-0.03em] text-[#090d1c]">
+            {t(lang, active.headline)}
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-[#565068]">
+            {t(lang, active.summary)}
+          </p>
 
-            <ul className="mt-6 space-y-2.5 border-t border-hanki-border pt-5 text-sm text-hanki-ink">
-              {active.bullets.map((b, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 font-mono text-xs text-hanki-sun">—</span>
-                  <span className="text-hanki-sub">{t(lang, b)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="mt-5 space-y-2 text-sm text-[#090d1c]">
+            {active.bullets.map((b, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f5b301]" />
+                <span className="text-[#565068]">{t(lang, b)}</span>
+              </li>
+            ))}
+          </ul>
 
-          <div className="mt-7">
+          <div className="mt-6">
             <Link
               href={active.route}
-              className="inline-flex items-center gap-2 rounded-md border border-hanki-border bg-hanki-secondary px-4 py-2.5 text-sm font-medium text-hanki-ink transition hover:border-hanki-sun hover:text-hanki-sun"
+              className="pill-silver inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium transition"
             >
               {t(lang, active.cta)}
               <ArrowUpRight className="h-4 w-4" />
@@ -261,7 +221,7 @@ export function ModuleExplorer({ lang }: { lang: Lang }) {
         </div>
 
         <div className="lg:col-span-7">
-          <ModulePreview id={active.id} lang={lang} />
+          <ModuleWindow id={active.id} lang={lang} />
         </div>
       </div>
     </div>

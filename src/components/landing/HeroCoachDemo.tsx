@@ -26,39 +26,39 @@ const STEPS = [
     target: 'records',
     en: {
       title: 'Open Records',
-      cue: 'Select Records in the Hanki Desk workspace to view monthly payment entries.',
-      why: 'Monthly payment receipts are filed under Records rather than summary Reports.',
+      cue: 'Click Records in Hanki Desk to view monthly payment entries.',
+      why: 'Receipts live under Records rather than summary Reports.',
     },
     sw: {
-      title: 'Fungua Rekodi (Records)',
-      cue: 'Chagua Records kwenye menyu ya Hanki Desk ili kuona malipo ya kila mwezi.',
-      why: 'Risiti za malipo ya mwezi huhifadhiwa chini ya Records na si kwenye muhtasari wa Reports.',
+      title: 'Fungua Records',
+      cue: 'Bofya Records kwenye Hanki Desk ili kuona malipo ya kila mwezi.',
+      why: 'Risiti huhifadhiwa chini ya Records na si kwenye muhtasari wa Reports.',
     },
   },
   {
     target: 'nov',
     en: {
-      title: 'Choose November 2026',
-      cue: 'Open the November 2026 payment row to inspect its verified receipt.',
-      why: 'Each month has its own payment reference. Check the month before opening the receipt.',
+      title: 'Pick November 2026',
+      cue: 'Open the November 2026 row to inspect its payment receipt.',
+      why: 'Each month has its own payment reference. Verify the period first.',
     },
     sw: {
       title: 'Chagua Novemba 2026',
-      cue: 'Fungua mstari wa malipo wa Novemba 2026 ili kukagua risiti yake halali.',
-      why: 'Kila mwezi una namba yake ya kumbukumbu. Hakikisha mwezi sahihi kabla ya kufungua risiti.',
+      cue: 'Fungua mstari wa Novemba 2026 ili kukagua risiti yake ya malipo.',
+      why: 'Kila mwezi una namba yake ya kumbukumbu. Hakikisha mwezi sahihi kwanza.',
     },
   },
   {
     target: 'receipt',
     en: {
       title: 'Open the receipt',
-      cue: 'Select Open receipt. Muongozo pauses automatically on protected account fields.',
-      why: 'Sensitive fields stay under your control; Muongozo only highlights owner-marked controls.',
+      cue: 'Click Open receipt. Protected account fields stay paused automatically.',
+      why: 'Sensitive fields stay yours; Muongozo only highlights owner-marked controls.',
     },
     sw: {
       title: 'Fungua risiti',
-      cue: 'Bofya Open receipt. Muongozo husimama kiotomatiki kwenye taarifa nyeti za akaunti.',
-      why: 'Taarifa nyeti hubaki chini ya udhibiti wako; Muongozo huangazia vitufe vilivyoidhinishwa pekee.',
+      cue: 'Bofya Open receipt. Taarifa nyeti za akaunti hubaki zimesimamishwa.',
+      why: 'Taarifa nyeti hubaki kwako; Muongozo huangazia vitufe vilivyoidhinishwa pekee.',
     },
   },
 ] as const;
@@ -86,8 +86,8 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
     if (step === 0) {
       if (choice === 'reports') {
         setRecovery({
-          en: 'You opened Reports, which only shows totals. Stay here or return to Records to locate individual receipts.',
-          sw: 'Umefungua Reports, ambayo huonyesha jumla pekee. Rudi kwenye Records ili kupata risiti za malipo.',
+          en: 'You opened Reports, which only shows totals. Return to Records for individual receipts.',
+          sw: 'Umefungua Reports, ambayo huonyesha jumla pekee. Rudi kwenye Records kupata risiti.',
         });
         setHighlight(true);
         return;
@@ -127,68 +127,70 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
   const progressPct = done ? 100 : Math.round(((step + 1) / 3) * 100);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-hanki-border bg-hanki-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hanki-border bg-hanki-bg/80 px-4 py-2.5 sm:px-5">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs text-hanki-ink">hanki.desk</span>
-          <span className="text-hanki-border">/</span>
-          <span className="font-mono text-xs text-hanki-sub">
-            {step === 0
-              ? 'workspace'
-              : step === 1
-                ? 'records / payments'
-                : step === 2
-                  ? 'records / nov-2026'
-                  : 'records / nov-2026 / receipt'}
-          </span>
+    <div className="os-window overflow-hidden rounded-2xl">
+      {/* Classic desktop window title bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-black/10 bg-gradient-to-b from-[#f8f8f9] to-[#ececef] px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#28c840] ring-1 ring-black/10" />
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-hanki-lake">
+        <div className="truncate font-mono text-xs text-[#565068]">
+          Hanki Desk —{' '}
+          {step === 0
+            ? 'workspace'
+            : step === 1
+              ? 'records / payments'
+              : step === 2
+                ? 'records / nov-2026'
+                : 'receipt verified'}
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="hidden items-center gap-2 sm:flex">
+            <span className="font-mono text-[11px] font-medium text-[#0c7c72]">
               {done
                 ? isSw
-                  ? 'Imekamilika'
-                  : 'Completed'
-                : isSw
-                  ? 'Hatua ' + (step + 1) + ' / 3'
-                  : 'Step ' + (step + 1) + ' / 3'}
+                  ? 'Tayari'
+                  : 'Done'
+                : (step + 1) + ' / 3'}
             </span>
-            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-hanki-secondary">
+            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-black/10">
               <div
-                className="h-full bg-hanki-lake transition-all duration-300"
+                className="h-full bg-[#0c7c72] transition-all duration-300"
                 style={{ width: progressPct + '%' }}
               />
             </div>
           </div>
-
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded border border-hanki-border bg-hanki-secondary px-2.5 py-1 font-mono text-[11px] text-hanki-sub transition hover:border-hanki-input hover:text-hanki-ink"
+            className="inline-flex items-center gap-1 rounded-md border border-black/10 bg-white px-2 py-1 text-[11px] font-medium text-[#565068] transition hover:text-[#090d1c]"
           >
             <RotateCcw className="h-3 w-3" />
-            {isSw ? 'Anza upya' : 'Reset'}
+            {isSw ? 'Upya' : 'Reset'}
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        <div className="border-b border-hanki-border p-5 sm:p-6 lg:col-span-7 lg:border-b-0 lg:border-r">
-          <div className="mb-5 flex items-center justify-between gap-2">
+      {/* Window body: Hanki Desk portal + floating Muongozo coach */}
+      <div className="grid grid-cols-1 bg-[#fbfbfc] lg:grid-cols-12">
+        <div className="border-b border-black/10 p-5 sm:p-7 lg:col-span-7 lg:border-b-0 lg:border-r">
+          <div className="mb-5 flex items-center justify-between gap-3">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-hanki-sub">
-                {isSw ? 'Mfumo wa Majaribio · Hanki Desk' : 'Live Host Portal · Hanki Desk'}
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[#565068]">
+                {isSw ? 'Mfumo Hai · Hanki Desk' : 'Live Portal · Hanki Desk'}
               </div>
-              <div className="mt-1 text-base font-semibold text-hanki-ink">
+              <div className="mt-0.5 text-lg font-semibold tracking-tight text-[#090d1c]">
                 {step === 0 && (isSw ? 'Chagua sehemu ya malipo' : 'Payments & Ledger')}
                 {step === 1 && (isSw ? 'Rekodi za malipo ya mwezi' : 'Monthly payment records')}
                 {step === 2 && (isSw ? 'Malipo ya Novemba 2026' : 'November 2026 payment')}
-                {step === 3 && (isSw ? 'Risiti imefunguliwa' : 'Payment receipt opened')}
+                {step === 3 && (isSw ? 'Risiti imefunguliwa' : 'Receipt opened')}
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-hanki-border bg-hanki-bg px-2.5 py-1 font-mono text-[11px] text-hanki-sub">
-              <Lock className="h-3 w-3 text-hanki-hib" />
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#c4234c]/20 bg-[#fff1f4] px-2.5 py-1 text-[11px] font-medium text-[#c4234c]">
+              <Lock className="h-3 w-3" />
               {isSw ? 'Faragha iko hai' : 'Privacy stop'}
             </span>
           </div>
@@ -199,19 +201,19 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 type="button"
                 data-demo-choice="reports"
                 onClick={() => handleChoice('reports')}
-                className="flex w-full items-center justify-between rounded-md border border-hanki-border bg-hanki-bg/70 px-4 py-3.5 text-left transition hover:border-hanki-input hover:bg-hanki-secondary"
+                className="flex w-full items-center justify-between rounded-xl border border-black/10 bg-white px-4 py-3.5 text-left transition hover:border-black/20 hover:bg-[#f7f7f9]"
               >
                 <div>
-                  <div className="text-sm font-medium text-hanki-ink">
+                  <div className="text-sm font-semibold text-[#090d1c]">
                     {isSw ? 'Reports · Muhtasari wa mapato' : 'Reports · Monthly summaries'}
                   </div>
-                  <div className="mt-0.5 text-xs text-hanki-sub">
+                  <div className="mt-0.5 text-xs text-[#565068]">
                     {isSw
                       ? 'Jumla ya mwezi bila risiti za mtu mmoja mmoja'
                       : 'Aggregated totals without individual receipts'}
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-hanki-sub" />
+                <ChevronRight className="h-4 w-4 text-[#565068]" />
               </button>
 
               <button
@@ -219,35 +221,35 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 data-demo-choice="records"
                 onClick={() => handleChoice('records')}
                 className={
-                  'relative flex w-full items-center justify-between rounded-md border px-4 py-3.5 text-left transition ' +
+                  'relative flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition ' +
                   (highlight
-                    ? 'border-hanki-lake bg-hanki-lake/10 ring-1 ring-hanki-lake/60'
-                    : 'border-hanki-border bg-hanki-bg/70 hover:border-hanki-input hover:bg-hanki-secondary')
+                    ? 'border-[#0c7c72] bg-[#ecfdf9] ring-2 ring-[#3ddec8]/60'
+                    : 'border-black/10 bg-white hover:border-black/20 hover:bg-[#f7f7f9]')
                 }
               >
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-medium text-hanki-ink">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#090d1c]">
                     <span>{isSw ? 'Records · Rekodi za malipo' : 'Records · Payment ledger'}</span>
                     {highlight && (
-                      <span className="rounded bg-hanki-lake px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-hanki-bg">
-                        {isSw ? 'Lengo' : 'Target'}
+                      <span className="rounded-full bg-[#0c7c72] px-2 py-0.5 text-[10px] font-semibold text-white">
+                        {isSw ? 'Bofya hapa' : 'Click here'}
                       </span>
                     )}
                   </div>
-                  <div className="mt-0.5 text-xs text-hanki-sub">
+                  <div className="mt-0.5 text-xs text-[#565068]">
                     {isSw
                       ? 'Orodha ya malipo ya kila mwezi na risiti zake'
                       : 'Monthly payment entries and downloadable receipts'}
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-hanki-lake" />
+                <ChevronRight className="h-4 w-4 text-[#0c7c72]" />
               </button>
             </div>
           )}
 
           {step === 1 && (
-            <div className="overflow-hidden rounded-md border border-hanki-border bg-hanki-bg/60">
-              <div className="grid grid-cols-12 border-b border-hanki-border px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-hanki-sub">
+            <div className="overflow-hidden rounded-xl border border-black/10 bg-white">
+              <div className="grid grid-cols-12 border-b border-black/10 bg-[#f6f6f8] px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-[#565068]">
                 <span className="col-span-5">{isSw ? 'Mwezi' : 'Period'}</span>
                 <span className="col-span-4">{isSw ? 'Kiasi' : 'Amount'}</span>
                 <span className="col-span-3 text-right">{isSw ? 'Hali' : 'Status'}</span>
@@ -257,13 +259,13 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 type="button"
                 data-demo-choice="oct"
                 onClick={() => handleChoice('oct')}
-                className="grid w-full grid-cols-12 items-center border-b border-hanki-border px-4 py-3.5 text-left text-sm transition hover:bg-hanki-secondary"
+                className="grid w-full grid-cols-12 items-center border-b border-black/10 px-4 py-3.5 text-left text-sm transition hover:bg-[#f7f7f9]"
               >
-                <span className="col-span-5 font-medium text-hanki-ink">
+                <span className="col-span-5 font-medium text-[#090d1c]">
                   {isSw ? 'Oktoba 2026' : 'October 2026'}
                 </span>
-                <span className="col-span-4 font-mono text-xs text-hanki-sub">TZS 1,840,000</span>
-                <span className="col-span-3 text-right font-mono text-xs text-hanki-sub">
+                <span className="col-span-4 font-mono text-xs text-[#565068]">TZS 1,840,000</span>
+                <span className="col-span-3 text-right text-xs text-[#565068]">
                   {isSw ? 'Imelipwa' : 'Paid'}
                 </span>
               </button>
@@ -274,21 +276,19 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 onClick={() => handleChoice('nov')}
                 className={
                   'grid w-full grid-cols-12 items-center px-4 py-3.5 text-left text-sm transition ' +
-                  (highlight
-                    ? 'bg-hanki-lake/10 ring-1 ring-inset ring-hanki-lake'
-                    : 'hover:bg-hanki-secondary')
+                  (highlight ? 'bg-[#ecfdf9] ring-2 ring-inset ring-[#0c7c72]' : 'hover:bg-[#f7f7f9]')
                 }
               >
-                <span className="col-span-5 flex items-center gap-2 font-medium text-hanki-ink">
+                <span className="col-span-5 flex items-center gap-2 font-semibold text-[#090d1c]">
                   <span>{isSw ? 'Novemba 2026' : 'November 2026'}</span>
                   {highlight && (
-                    <span className="rounded bg-hanki-lake px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-hanki-bg">
-                      {isSw ? 'Lengo' : 'Target'}
+                    <span className="rounded-full bg-[#0c7c72] px-2 py-0.5 text-[10px] font-semibold text-white">
+                      {isSw ? 'Lengo' : 'Next'}
                     </span>
                   )}
                 </span>
-                <span className="col-span-4 font-mono text-xs text-hanki-ink">TZS 2,150,000</span>
-                <span className="col-span-3 text-right font-mono text-xs text-hanki-lake">
+                <span className="col-span-4 font-mono text-xs text-[#090d1c]">TZS 2,150,000</span>
+                <span className="col-span-3 text-right text-xs font-medium text-[#0c7c72]">
                   {isSw ? 'Imelipwa' : 'Paid'}
                 </span>
               </button>
@@ -296,40 +296,36 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
           )}
 
           {step === 2 && (
-            <div className="space-y-4 rounded-md border border-hanki-border bg-hanki-bg/70 p-4">
-              <div className="grid grid-cols-2 gap-4 border-b border-hanki-border pb-4 text-xs">
+            <div className="space-y-4 rounded-xl border border-black/10 bg-white p-4">
+              <div className="grid grid-cols-2 gap-4 border-b border-black/10 pb-4 text-xs">
                 <div>
-                  <div className="font-mono uppercase tracking-wider text-hanki-sub">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#565068]">
                     {isSw ? 'Kumbukumbu' : 'Reference'}
                   </div>
-                  <div className="mt-1 font-mono text-sm text-hanki-ink">HD-2026-11-048</div>
+                  <div className="mt-1 font-mono text-sm font-medium text-[#090d1c]">HD-2026-11-048</div>
                 </div>
                 <div>
-                  <div className="font-mono uppercase tracking-wider text-hanki-sub">
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#565068]">
                     {isSw ? 'Akaunti (Imelindwa)' : 'Account (Protected)'}
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5 font-mono text-sm text-hanki-sub">
-                    <Lock className="h-3.5 w-3.5 text-hanki-hib" />
+                  <div className="mt-1 flex items-center gap-1.5 font-mono text-sm text-[#565068]">
+                    <Lock className="h-3.5 w-3.5 text-[#c4234c]" />
                     <span>•••• 4821</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="font-mono text-xs text-hanki-sub">
-                  {isSw
-                    ? 'data-mz-control="receipt"'
-                    : 'Owner-marked: data-mz-control="receipt"'}
-                </div>
+                <span className="font-mono text-xs text-[#565068]">
+                  data-mz-control=&quot;receipt&quot;
+                </span>
                 <button
                   type="button"
                   data-demo-choice="receipt"
                   onClick={() => handleChoice('receipt')}
                   className={
-                    'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition ' +
-                    (highlight
-                      ? 'bg-hanki-sun text-hanki-sunInk ring-2 ring-hanki-lake ring-offset-2 ring-offset-hanki-bg'
-                      : 'bg-hanki-sun text-hanki-sunInk hover:brightness-105')
+                    'pill-sun inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ' +
+                    (highlight ? 'ring-2 ring-[#0c7c72] ring-offset-2' : '')
                   }
                 >
                   <ReceiptText className="h-4 w-4" />
@@ -342,20 +338,20 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
           {step === 3 && (
             <div
               data-demo-complete="true"
-              className="rounded-md border border-hanki-lake/50 bg-hanki-lake/10 p-5"
+              className="rounded-xl border border-[#0c7c72]/30 bg-[#ecfdf9] p-5"
             >
-              <div className="font-mono text-xs uppercase tracking-wider text-hanki-lake">
-                {isSw ? 'Zoezi limekamilika · HD-2026-11-048' : 'Workflow complete · HD-2026-11-048'}
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#0c7c72]">
+                {isSw ? 'Imekamilika · HD-2026-11-048' : 'Complete · HD-2026-11-048'}
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-hanki-ink">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#090d1c]">
                 {isSw
-                  ? 'Umefungua risiti ya Novemba 2026 bila kupoteza udhibiti wa taarifa zako. Jaribu mfumo kamili wa Hanki Desk wenye mwalimu wa ndani.'
-                  : 'You located the November 2026 receipt while keeping full control of protected fields. Continue into the full Hanki Desk portal with the local bilingual tutor.'}
+                  ? 'Umefungua risiti ya Novemba 2026 bila kupoteza udhibiti wa taarifa zako.'
+                  : 'You opened the November 2026 receipt while keeping full control of protected fields.'}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <Link
                   href="/live"
-                  className="inline-flex items-center gap-2 rounded-md bg-hanki-sun px-4 py-2 text-xs font-semibold text-hanki-sunInk transition hover:brightness-105"
+                  className="pill-sun inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition"
                 >
                   {isSw ? 'Fungua Hanki Desk kamili' : 'Open full Hanki Desk'}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -363,34 +359,37 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={reset}
-                  className="rounded-md border border-hanki-border bg-hanki-secondary px-3.5 py-2 text-xs font-medium text-hanki-ink transition hover:border-hanki-input"
+                  className="pill-silver rounded-full px-3.5 py-1.5 text-xs font-medium transition"
                 >
-                  {isSw ? 'Rudia zoezi' : 'Replay walkthrough'}
+                  {isSw ? 'Rudia' : 'Replay'}
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        <div className="flex flex-col justify-between bg-hanki-bg/50 p-5 sm:p-6 lg:col-span-5">
+        {/* Right pane: Muongozo floating buddy coach */}
+        <div className="flex flex-col justify-between bg-white p-5 sm:p-7 lg:col-span-5">
           <div>
-            <div className="flex items-center justify-between border-b border-hanki-border pb-3">
-              <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-between border-b border-black/10 pb-3">
+              <div className="flex items-center gap-2">
                 <MuongozoLogo size={24} />
-                <span className="text-sm font-semibold text-hanki-ink">Muongozo Coach</span>
+                <span className="text-sm font-semibold tracking-tight text-[#090d1c]">
+                  muongozo coach
+                </span>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-hanki-lake">
-                {isSw ? 'Hai · Ndani ya kifaa' : 'Live · On-device'}
+              <span className="rounded-full bg-[#ecfdf9] px-2.5 py-0.5 text-[11px] font-medium text-[#0c7c72]">
+                {isSw ? 'Ndani ya kifaa' : 'On-device'}
               </span>
             </div>
 
             {activeStep ? (
               <div className="mt-4 space-y-3.5">
                 <div>
-                  <div className="font-mono text-[11px] uppercase tracking-wider text-hanki-sun">
+                  <div className="text-xs font-semibold text-[#8a6200]">
                     {isSw ? activeStep.sw.title : activeStep.en.title}
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-hanki-ink">
+                  <p className="mt-1 text-sm leading-relaxed text-[#090d1c]">
                     {isSw ? activeStep.sw.cue : activeStep.en.cue}
                   </p>
                 </div>
@@ -398,9 +397,9 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 {recovery && (
                   <div
                     data-demo-recovery="true"
-                    className="rounded-md border border-hanki-hib/60 bg-hanki-hib/10 p-3.5 text-xs leading-relaxed text-hanki-ink"
+                    className="rounded-xl border border-[#c4234c]/25 bg-[#fff1f4] p-3.5 text-xs leading-relaxed text-[#090d1c]"
                   >
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-hanki-hib">
+                    <div className="font-semibold text-[#c4234c]">
                       {isSw ? 'Marekebisho ya hatua' : 'Wrong-turn recovery'}
                     </div>
                     <p className="mt-1">{isSw ? recovery.sw : recovery.en}</p>
@@ -408,13 +407,11 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 )}
 
                 {showWhy && (
-                  <div className="rounded-md border border-hanki-border bg-hanki-card p-3.5 text-xs leading-relaxed text-hanki-sub">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-hanki-lake">
-                      {isSw ? 'Kwa nini hatua hii?' : 'Why this step?'}
+                  <div className="rounded-xl border border-black/10 bg-[#f6f6f8] p-3.5 text-xs leading-relaxed text-[#090d1c]">
+                    <div className="font-semibold text-[#0c7c72]">
+                      {isSw ? 'Kwa nini?' : 'Why this step?'}
                     </div>
-                    <p className="mt-1 text-hanki-ink">
-                      {isSw ? activeStep.sw.why : activeStep.en.why}
-                    </p>
+                    <p className="mt-1">{isSw ? activeStep.sw.why : activeStep.en.why}</p>
                   </div>
                 )}
 
@@ -423,10 +420,10 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                     type="button"
                     onClick={() => setShowWhy((v) => !v)}
                     className={
-                      'inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-medium transition ' +
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ' +
                       (showWhy
-                        ? 'border-hanki-lake bg-hanki-lake/15 text-hanki-ink'
-                        : 'border-hanki-border bg-hanki-secondary text-hanki-sub hover:text-hanki-ink')
+                        ? 'border-[#0c7c72] bg-[#ecfdf9] text-[#0c7c72]'
+                        : 'border-black/15 bg-white text-[#565068] hover:text-[#090d1c]')
                     }
                   >
                     <HelpCircle className="h-3.5 w-3.5" />
@@ -436,10 +433,10 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                     type="button"
                     onClick={() => setHighlight((v) => !v)}
                     className={
-                      'inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-medium transition ' +
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ' +
                       (highlight
-                        ? 'border-hanki-lake bg-hanki-lake/15 text-hanki-ink'
-                        : 'border-hanki-border bg-hanki-secondary text-hanki-sub hover:text-hanki-ink')
+                        ? 'border-[#0c7c72] bg-[#ecfdf9] text-[#0c7c72]'
+                        : 'border-black/15 bg-white text-[#565068] hover:text-[#090d1c]')
                     }
                   >
                     <Eye className="h-3.5 w-3.5" />
@@ -448,18 +445,18 @@ export function HeroCoachDemo({ lang }: { lang: Lang }) {
                 </div>
               </div>
             ) : (
-              <div className="mt-4 text-sm leading-relaxed text-hanki-sub">
+              <p className="mt-4 text-sm leading-relaxed text-[#565068]">
                 {isSw
-                  ? 'Hatua zote 3 zimehakikiwa. Hali ya Solo chuoni hurudia zoezi hili kwa taarifa mpya bila alama za msaada.'
-                  : 'All 3 steps verified. Solo mode in Academy repeats this workflow with fresh data and zero highlights.'}
-              </div>
+                  ? 'Hatua zote 3 zimehakikiwa. Hali ya Solo chuoni hurudia zoezi bila alama za msaada.'
+                  : 'All 3 steps verified. Solo mode in Academy repeats this task with fresh data and no highlights.'}
+              </p>
             )}
           </div>
 
-          <div className="mt-5 border-t border-hanki-border pt-3 font-mono text-[11px] text-hanki-sub">
+          <div className="mt-5 border-t border-black/10 pt-3 text-xs text-[#565068]">
             {isSw
-              ? 'Jaribu kubofya chaguo lisilo sahihi (km. Reports au Oktoba) kuona marekebisho.'
-              : 'Tip: click a wrong option (Reports or October) to see instant recovery.'}
+              ? 'Jaribu kubofya Reports au Oktoba uone marekebisho ya papo hapo.'
+              : 'Try clicking Reports or October to see instant wrong-turn recovery.'}
           </div>
         </div>
       </div>
