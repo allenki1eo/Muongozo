@@ -4,6 +4,38 @@ Hanki Technologies · Workplace pilot · Web connector v1
 
 Muongozo highlights actions in a site you control. The site signals which screen is ready and marks the buttons a guide may reference. Your existing app remains responsible for permissions, business rules, data and navigation. Start with a read-only task in a test environment.
 
+## Muongozo Copilot
+
+Start with **copilot.html** in the extracted kit. The standalone version in **build/Muongozo-Copilot.html** also works in airplane mode. Open it in a browser that runs JavaScript. The fictional Hanki Desk contains three exercises.
+
+| Try | What to check |
+| --- | --- |
+| Ask “Nataka kuandaa taarifa ya mwezi” | Select the suggested task and follow the purple outline to **Taarifa za mwezi**. Deliberately select **Oktoba 2026**. Choose **Nionyeshe pa kurudi**, use the highlighted return button and select **Endelea**. The guide should still be on step two. |
+| Choose **Novemba 2026** and ask “Kwa nini 42?” | The reviewed answer explains 24 cartons in Shinyanga plus 18 in Moshi. The draft is an exercise. Nothing is submitted. |
+| Ask “Nataka risiti ya mafuta” mid-task | Confirm **Badili kazi** to change tasks, or **Baki hapa** to stay. In the receipts list, ask “Kiasi gani?” before opening the fuel receipt. |
+| Switch to English and ask “I need a receipt and a report” | Both choices appear. Only your selection starts a guide. Try “Check stock” for the third exercise. |
+| Select **Sehemu binafsi** during a task | The panel clears the question, stops voice and pauses. Return to the supported screen and resume explicitly. |
+
+**Practice memory.** The demo uses memory for the open page. On a personal device, opt in to **Kumbuka maendeleo kwenye kifaa hiki** to retain completed step counts and completions by task ID. Reopen the same file, then select the unfinished task to continue. Use **Futa historia** or uncheck the option to clear this data. File storage depends on the browser. On a shared device leave the option off and close the page between users.
+
+**Workplace.** Sign in with a learner key and go to **Connectors**. Search in either language. Search uses the published title and bilingual instructions, so include familiar names for the task. The list shows the account's attempts, completions and most recent step for the current published version. Refresh after practice. Select **Pata msimbo** and pair inside the approved site. Begin each connected attempt at the starting screen. Switching to another connected guide requires its own code. Signing out does not erase the organization's existing training records.
+
+**Voice.** Choose **Ongea** or **Speak**, review the dictated words and submit them manually. **Sikiliza** or **Listen** reads the prompt, instruction or answer using an available local voice. Dictation requires a secure browser context, permission and an installed on-device recognition pack for sw-TZ or en-US. There is no cloud fallback. Voice availability varies by browser and language. Type when unavailable. Never dictate credentials. Verify on real devices with both languages before a rollout.
+
+**How matching works.** The SDK compares words and bilingual synonyms locally. Questions about reasons, location, progress and the previous step use the current guide. The practice app also includes task-specific answers. Unknown requests can produce no matches or imperfect suggestions. The learner chooses what to start. The SDK never clicks a business control. It sends no question text, audio or transcripts to Workplace. Host scripts remain part of the trust boundary. Review any session replay or analytics tools installed on a partner site.
+
+### Bring Copilot into your app
+
+Update your self-hosted **muongozo.js**. The Workplace setup now uses `floating: true`. Existing inline panels remain supported. Keep the slot outside the app root and avoid stacking containers that can clip the panel. Leave room for the panel or minimize it to reach a control. **Show me** focuses a control and can collapse the panel if it overlaps the target.
+
+For recovery, mark one visible, enabled return button per destination in the current view. The two destination attributes must agree. The user still activates the button. On success the host must restore the expected screen ID. Returning never increments progress.
+
+```html
+<button type="button" data-mz-return="months" data-mz-next="months">Back to months</button>
+```
+
+**copilot.html** shows how to build a local simulator with `Muongozo.copilot`. Each guide has a distinct `task-` key, bilingual titles, optional aliases, ordered steps and a final screen. Each step may include `answers` with curated terms and bilingual text. Only supply `resumePractice` for a simulator where restoring a screen has no business side effects. Version the app ID when task meanings change. Never put an unpublished or confidential guide into a client-side bundle. For connected apps always use the registered `Muongozo.mount` integration below.
+
 ## Start without a server
 
 Extract the starter kit and open **inventory.html** in a full browser. Select **Anza mazoezi**, then **View stock**. The kit ships with a practice version of **muongozo-setup.js**. Both this example and **connector-example.html** run locally without accounts. To test your own single-page app, copy both scripts, adapt the guide text and IDs in the practice setup file, then mark your matching elements as shown in section 3. Use fictional data. To enable the hosted dashboard, replace the practice setup file with the one generated by Workplace.

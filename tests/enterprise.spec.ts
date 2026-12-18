@@ -242,6 +242,8 @@ test('cross-origin website, authenticated learner, tickets and completion metric
  </script>`,
     }),
   );
+  // Chromium treats route.fulfill documents as outside the loopback address space.
+  await page.context().grantPermissions(['local-network-access'], { origin: partner });
   await page.goto(partner + '/sample');
   await page.getByText('English').click();
   await page.getByLabel('Pairing code').fill(code);
@@ -348,6 +350,8 @@ test('generated installer pairs a separate inventory site using a custom bilingu
   await page.route(partner + '/muongozo-setup.js', (r) =>
     r.fulfill({ contentType: 'application/javascript', body: script }),
   );
+  // Chromium treats route.fulfill documents as outside the loopback address space.
+  await page.context().grantPermissions(['local-network-access'], { origin: partner });
   await page.goto(partner + '/inventory.html');
   await page.getByLabel('Msimbo wa kuunganisha').fill(code);
   await page.getByText('Unganisha', { exact: true }).click();

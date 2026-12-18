@@ -1,4 +1,5 @@
 'use client';
+import Learner from './Learner';
 import { useState, useEffect, useRef, type FormEvent, type ReactNode, type CSSProperties } from 'react';
 import {
   ArrowRight,
@@ -562,6 +563,8 @@ function Overview({ state }: { state: Workspace }) {
 function Connectors({ state, send }: { state: Workspace; send: Send }) {
   const admin = state.user.role === 'admin';
   const [custom, change] = useState(false);
+  if (state.user.role === 'learner' && state.apps.length)
+    return <Learner state={state} pair={(id) => send({ action: 'pair', id })} />;
   return (
     <>
       {admin && (
@@ -670,6 +673,7 @@ function AppCard({
   const command = (action: string) => ({ action, id: a.id, revision: a.revision });
   const staff = role !== 'learner';
   const setup = `const guide = Muongozo.mount({
+  floating: true,
   root: document.getElementById("workspace"),
   slot: document.getElementById("guide"),
   app: "${a.app}",
