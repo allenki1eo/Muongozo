@@ -9,6 +9,7 @@ import {
   type Question,
 } from '../brain/knowledge';
 import { explain, providers } from '../brain/providers';
+import { templates } from './templates';
 import { suggestedStep } from './teach';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -250,6 +251,7 @@ export function workplace(data: Input, cookie?: string) {
     case 'brand':
       check(admin, deny, 403);
       org.brand = brand(data.name, data.color);
+      if (data.assistant) org.brand.assistant = field(data.assistant, 32);
       break;
     case 'member': {
       check(admin, deny, 403);
@@ -283,8 +285,11 @@ export function workplace(data: Input, cookie?: string) {
         !org.apps.some((a) => a.origin === origin && a.app === contract),
         'This app version already exists for this origin.',
       );
-      const draft =
-        contract === 'warehouse-v1'
+      const starter = templates.find((t) => t.app === contract && t.app === data.template);
+      if (data.template !== undefined) check(starter, 'Unknown connector template.');
+      const draft = starter
+        ? guide(starter.guide)
+        : contract === 'warehouse-v1'
           ? sample
           : {
               name: field(data.name),

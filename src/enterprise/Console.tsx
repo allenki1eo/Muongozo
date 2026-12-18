@@ -1,6 +1,10 @@
 'use client';
 import Brain from '../brain/Brain';
-import { BookOpen } from 'lucide-react';
+import { Overview, Readiness, Catalog, Rehearsal, Move } from './Studio';
+import { stepReport } from './metrics';
+import { draftProblem } from './templates';
+import { Library } from '../brain/Library';
+import { BookOpen, LayoutGrid, ListChecks } from 'lucide-react';
 import Learner from './Learner';
 import { useState, useEffect, useRef, type FormEvent, type ReactNode, type CSSProperties } from 'react';
 import {
@@ -17,15 +21,7 @@ import {
   ShieldCheck,
   Boxes,
 } from 'lucide-react';
-import {
-  colors,
-  savings,
-  type Workspace,
-  type Connector,
-  type Guide,
-  type Step,
-  type Role,
-} from './model';
+import { colors, type Workspace, type Connector, type Guide, type Step, type Role } from './model';
 
 type Command = Record<string, unknown>;
 type Result = {
@@ -112,21 +108,30 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 const tabs = [
   ['Overview', ChartNoAxesCombined],
+  ['Catalog', LayoutGrid],
   ['Connectors', Plug],
   ['Knowledge', BookOpen],
   ['People', Users],
   ['Support', LifeBuoy],
+  ['Readiness', ListChecks],
 ] as const;
 
-export default function Console({ operator = false }: { operator?: boolean }) {
-  const [state, set] = useState<Workspace>();
+type Preview = { initial: Workspace; apply: (w: Workspace, cmd: Command) => Workspace };
+export default function Console({
+  operator = false,
+  preview,
+}: {
+  operator?: boolean;
+  preview?: Preview;
+}) {
+  const [state, set] = useState<Workspace | undefined>(preview?.initial);
   const [orgs, setOrgs] = useState<Result['organizations']>([]);
   const [busy, lock] = useState(false);
   const [notice, tell] = useState('');
   const [error, fail] = useState('');
   const [secret, show] = useState<{ key: string; pair: boolean; teach: boolean }>();
   const [tab, open] = useState('Overview');
-  const [ready, loaded] = useState(false);
+  const [ready, loaded] = useState(!!preview);
   const box = useRef<HTMLDivElement>(null);
   const staff = state?.user.role !== 'learner',
     admin = state?.user.role === 'admin';
@@ -136,10 +141,30 @@ export default function Console({ operator = false }: { operator?: boolean }) {
     tell('');
     fail('');
   }
+  const [target, select] = useState<string>();
+  useEffect(() => {
+    if (!target || tab !== 'Connectors') return;
+    const item = document.getElementById(target);
+    const details = item?.closest('details');
+    if (details) details.open = true;
+    item?.focus();
+    item?.scrollIntoView({ block: 'start' });
+  }, [tab, target]);
+  function go(page: string, target?: string) {
+    select(target);
+    clear();
+    open(page);
+    window.scrollTo(0, 0);
+  }
   async function send(cmd: Command) {
     clear();
     lock(true);
     try {
+      if (preview) {
+        set(preview.apply(state!, cmd));
+        tell('Preview updated on this page only.');
+        return true;
+      }
       const r = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -172,7 +197,7 @@ export default function Console({ operator = false }: { operator?: boolean }) {
     }
   }
   useEffect(() => {
-    void send({ action: operator ? 'list' : 'read' });
+    if (!preview) void send({ action: operator ? 'list' : 'read' });
     // The entry route determines the session kind for the lifetime of this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -192,9 +217,11 @@ export default function Console({ operator = false }: { operator?: boolean }) {
             <span>
               <Boxes />
             </span>{' '}
-            Muongozo <small>WORKPLACE</small>
+            Muongozo <small>{state && staff ? 'STUDIO' : 'WORKPLACE'}</small>
           </div>
-          {state ? (
+          {preview ? (
+            <small className="ms-preview">Offline preview · Fictional data · Reload to reset</small>
+          ) : state ? (
             <div className="en-row">
               <small>
                 {state.user.label} · {state.user.role}
@@ -218,12 +245,14 @@ export default function Console({ operator = false }: { operator?: boolean }) {
         {state && (
           <nav>
             {tabs.map(([name, Icon]) =>
-              name === 'People' && !admin ? null : (
+              (name === 'People' && !admin) ||
+              (!staff && ['Readiness', 'Catalog'].includes(name)) ? null : (
                 <button
                   key={name}
                   disabled={busy}
                   aria-pressed={name === tab}
                   onClick={() => {
+                    select(undefined);
                     open(name);
                     clear();
                   }}
@@ -334,10 +363,27 @@ export default function Console({ operator = false }: { operator?: boolean }) {
               </div>
             ) : (
               <>
-                {tab === 'Overview' && <Overview state={state} />}
-                {tab === 'Connectors' && <Connectors state={state} send={send} />}
-                {tab === 'Knowledge' && <Brain key={state.user.id} state={state} send={send} />}
-                {tab === 'People' && admin && <People state={state} send={send} />}
+                {tab === 'Overview' &&
+                  (staff ? <Overview state={state} go={go} /> : <Progress state={state} />)}
+                {staff && tab === 'Catalog' && (
+                  <Catalog state={state} go={go} send={send} offline={!!preview} />
+                )}
+                {staff && tab === 'Readiness' && <Readiness state={state} go={go} />}
+                {tab === 'Connectors' && <Connectors state={state} send={send} offline={!!preview} />}
+                {tab === 'Knowledge' &&
+                  (preview ? (
+                    <div className="bk">
+                      <Library state={state} send={send} offline />
+                    </div>
+                  ) : (
+                    <Brain
+                      startWithSources={staff && target === 'sources'}
+                      key={state.user.id}
+                      state={state}
+                      send={send}
+                    />
+                  ))}
+                {tab === 'People' && admin && <People state={state} send={send} offline={!!preview} />}
                 {tab === 'Support' && (
                   <Section title={staff ? 'Support queue' : 'My help requests'}>
                     <p>
@@ -345,47 +391,50 @@ export default function Console({ operator = false }: { operator?: boolean }) {
                       question only when the learner chooses to share it.
                     </p>
                     {!state.tickets.length && <p>No requests yet.</p>}
-                    {[...state.tickets].reverse().map((t) => (
-                      <div className="en-list" key={t.id}>
-                        <div>
-                          <b>
-                            {t.name}
-                            {!t.knowledge && ' · Step ' + (t.step + 1)}
-                          </b>
-                          {t.knowledge && (
-                            <p>
-                              {t.question || 'The learner requested help without sharing a question.'}
-                            </p>
+                    {[...state.tickets]
+                      .reverse()
+                      .sort((a, b) => Number(!!a.resolved) - Number(!!b.resolved))
+                      .map((t) => (
+                        <div className="en-list" key={t.id}>
+                          <div>
+                            <b>
+                              {t.name}
+                              {!t.knowledge && ' · Step ' + (t.step + 1)}
+                            </b>
+                            {t.knowledge && (
+                              <p>
+                                {t.question || 'The learner requested help without sharing a question.'}
+                              </p>
+                            )}
+                            {t.reply && (
+                              <p>
+                                <b>Trainer reply</b> {t.reply}
+                              </p>
+                            )}
+                            <small>
+                              {state.members.find((m) => m.id === t.member)?.label} ·{' '}
+                              {new Date(t.created).toLocaleString()}
+                            </small>
+                          </div>
+                          {t.resolved ? (
+                            <span className="en-pill">Resolved</span>
+                          ) : staff && t.knowledge ? (
+                            <form onSubmit={(e) => send({ ...values(e), action: 'resolve', id: t.id })}>
+                              <label>
+                                Reply to learner
+                                <textarea name="reply" maxLength={480} required />
+                              </label>
+                              <button type="submit">Reply and resolve</button>
+                            </form>
+                          ) : staff ? (
+                            <button onClick={() => send({ action: 'resolve', id: t.id })}>
+                              Mark resolved
+                            </button>
+                          ) : (
+                            <b>Open</b>
                           )}
-                          {t.reply && (
-                            <p>
-                              <b>Trainer reply</b> {t.reply}
-                            </p>
-                          )}
-                          <small>
-                            {state.members.find((m) => m.id === t.member)?.label} ·{' '}
-                            {new Date(t.created).toLocaleString()}
-                          </small>
                         </div>
-                        {t.resolved ? (
-                          <span className="en-pill">Resolved</span>
-                        ) : staff && t.knowledge ? (
-                          <form onSubmit={(e) => send({ ...values(e), action: 'resolve', id: t.id })}>
-                            <label>
-                              Reply to learner
-                              <textarea name="reply" maxLength={480} required />
-                            </label>
-                            <button type="submit">Reply and resolve</button>
-                          </form>
-                        ) : staff ? (
-                          <button onClick={() => send({ action: 'resolve', id: t.id })}>
-                            Mark resolved
-                          </button>
-                        ) : (
-                          <b>Open</b>
-                        )}
-                      </div>
-                    ))}
+                      ))}
                   </Section>
                 )}
               </>
@@ -400,33 +449,56 @@ export default function Console({ operator = false }: { operator?: boolean }) {
   );
 }
 
-function People({ state, send }: { state: Workspace; send: Send }) {
+function People({ state, send, offline }: { state: Workspace; send: Send; offline: boolean }) {
   return (
     <>
       <div className="en-two">
-        <Section title="New member">
-          <form
-            onSubmit={async (e) => {
-              const form = e.currentTarget;
-              if (await send({ ...values(e), action: 'member' })) form.reset();
-            }}
-          >
-            <Field name="label" max={40} label="Member label" placeholder="Learner 01" />
-            <label>
-              Access level
-              <select name="role">
-                <option value="learner">Learner</option>
-                <option value="trainer">Trainer</option>
-                <option value="admin">Administrator</option>
-              </select>
-            </label>
-            <button className="en-primary">Issue member key</button>
-          </form>
-        </Section>
+        {offline ? (
+          <Section title="Preview accounts">
+            <p>
+              Member invitations and key changes are available in hosted Workplace. Try changing the
+              organization identity here.
+            </p>
+          </Section>
+        ) : (
+          <Section title="New member">
+            <form
+              onSubmit={async (e) => {
+                const form = e.currentTarget;
+                if (await send({ ...values(e), action: 'member' })) form.reset();
+              }}
+            >
+              <Field name="label" max={40} label="Member label" placeholder="Learner 01" />
+              <label>
+                Access level
+                <select name="role">
+                  <option value="learner">Learner</option>
+                  <option value="trainer">Trainer</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </label>
+              <button className="en-primary">Issue member key</button>
+            </form>
+          </Section>
+        )}
         <Section title="Organization identity">
           <form onSubmit={(e) => send({ ...values(e), action: 'brand' })}>
             <Field name="name" label="Display name" value={state.brand.name} />
+            <label>
+              Tutor name (optional)
+              <input
+                name="assistant"
+                defaultValue={state.brand.assistant || ''}
+                maxLength={32}
+                placeholder="Msaidizi"
+              />
+            </label>
             <Palette color={state.brand.color} />
+            {state.brand.assistant && (
+              <b>
+                {state.brand.assistant} · {state.brand.name}
+              </b>
+            )}
             <p>Your name and colour appear in the connected guide.</p>
             <button>Save branding</button>
           </form>
@@ -443,6 +515,8 @@ function People({ state, send }: { state: Workspace; send: Send }) {
               'Disabled'
             ) : m.id === state.user.id ? (
               'You'
+            ) : offline ? (
+              'Preview'
             ) : (
               <div className="en-row">
                 {['rotate', 'disable'].map((action) => (
@@ -465,132 +539,64 @@ function People({ state, send }: { state: Workspace; send: Send }) {
   );
 }
 
-function Overview({ state }: { state: Workspace }) {
-  const staff = state.user.role !== 'learner';
-  const [cost, set] = useState([20, 4, 60, 15000]);
+function Progress({ state }: { state: Workspace }) {
   const { runs, tickets } = state;
-  const completed = runs.filter((r) => r.completed).length;
-  const learners = new Set(state.members.filter((m) => m.role === 'learner').map((m) => m.id));
-  const learnerCompletions = runs.filter((r) => r.completed && learners.has(r.member)).length;
-  const results = savings(learnerCompletions, cost[0], cost[1], cost[2], cost[3]);
-  const stats = [
-    ['Sessions', runs.length],
-    ['Completed', completed],
-    ['Completion rate', runs.length ? Math.round((100 * completed) / runs.length) + '%' : '—'],
-    ['Open tickets', tickets.filter((t) => !t.resolved).length],
-  ];
-  const steps = new Map<string, { label: string; reached: number; hints: number; requests: number }>();
-  for (const run of runs) {
-    for (let i = 0; i <= run.step && i < run.total; i++) {
-      const key = [run.connector, run.version, i].join('/');
-      const item = steps.get(key) ?? {
-        label: run.name + ' · v' + run.version + ' · ' + (i + 1),
-        reached: 0,
-        hints: 0,
-        requests: 0,
-      };
-      item.reached++;
-      if (run.hints.includes(i)) item.hints++;
-      if (tickets.some((t) => t.run === run.id && t.step === i)) item.requests++;
-      steps.set(key, item);
-    }
-  }
+  const completed = runs.filter((r) => r.completed !== null).length;
   return (
     <>
       <div className="en-stats">
-        {stats.map(([name, v]) => (
-          <section key={name} className="en-card">
-            <small>{name}</small>
-            <b>{v}</b>
+        {[
+          ['Sessions', runs.length],
+          ['Completed', completed],
+          ['Completion rate', runs.length ? Math.round((100 * completed) / runs.length) + '%' : '—'],
+          ['Open tickets', tickets.filter((t) => !t.resolved).length],
+        ].map(([label, value]) => (
+          <section key={label} className="en-card">
+            <small>{label}</small>
+            <b>{value}</b>
           </section>
         ))}
       </div>
       <div className="en-two">
-        <Section title={staff ? 'Where learners need help' : 'My progress'}>
+        <Section title="My progress">
           {!runs.length && (
-            <p>Open Connectors and start a paired session. Refresh this page to see the results.</p>
+            <p>Open Connectors and start a paired session. Refresh this page to see your results.</p>
           )}
-          {Array.from(steps.entries())
-            .sort(([, a], [, b]) => b.requests - a.requests || b.hints - a.hints)
-            .map(([key, item]) => (
-              <div className="en-line" key={key}>
-                <b>{item.label}</b>
-                <small>
-                  Reached {item.reached} · Asked why {item.hints} · Requested help {item.requests}
-                </small>
-                <progress value={item.requests} max={item.reached} />
+          {stepReport(state, runs).map(([key, item]) => (
+            <div key={key} className="en-line">
+              <b>{item.name}</b>
+              <small>
+                Reached {item.reached} · Asked why {item.hints} · Requested help {item.requests}
+              </small>
+              <progress aria-label="Sessions requesting help" value={item.requests} max={item.reached} />
+            </div>
+          ))}
+        </Section>
+
+        <Section title="Recent sessions">
+          {runs
+            .slice(-6)
+            .reverse()
+            .map((r) => (
+              <div className="en-list" key={r.id}>
+                <b>{r.name}</b>
+                <span>{r.completed ? 'Completed' : r.step + ' / ' + r.total}</span>
               </div>
             ))}
-          <p>
-            Counts include retries and staff tests. The bar shows the share that requested help at each
-            step.
-          </p>
         </Section>
-        {staff ? (
-          <Section title="Estimated training savings">
-            <p>
-              Adjust the example assumptions. Staff tests are excluded from savings. Enter trainer
-              minutes per completed learner session.
-            </p>
-            <div className="en-fields">
-              {[
-                'Before Muongozo',
-                'With Muongozo',
-                'One-time setup minutes',
-                'Trainer cost per hour · TZS',
-              ].map((name, i) => (
-                <label key={name}>
-                  {name}
-                  <input
-                    type="number"
-                    min="0"
-                    max="100000000"
-                    value={cost[i]}
-                    onChange={(e) =>
-                      set(
-                        cost.map((n, j) => (i === j ? Math.max(0, Math.min(+e.target.value, 1e8)) : n)),
-                      )
-                    }
-                  />
-                </label>
-              ))}
-            </div>
-            <div className={results.minutes < 0 ? 'en-estimate en-negative' : 'en-estimate'}>
-              <small>Net estimate · {learnerCompletions} learner completions</small>
-              <b>
-                {results.minutes.toLocaleString('en')} min · TZS {results.tzs.toLocaleString('en')}
-              </b>
-            </div>
-            <small>
-              A negative result means setup and assisted training cost more than the baseline.
-            </small>
-          </Section>
-        ) : (
-          <Section title="Recent sessions">
-            {runs
-              .slice(-6)
-              .reverse()
-              .map((r) => (
-                <div className="en-list" key={r.id}>
-                  <b>{r.name}</b>
-                  <span>{r.completed ? 'Completed' : r.step + ' / ' + r.total}</span>
-                </div>
-              ))}
-          </Section>
-        )}
       </div>
     </>
   );
 }
 
-function Connectors({ state, send }: { state: Workspace; send: Send }) {
+function Connectors({ state, send, offline }: { state: Workspace; send: Send; offline: boolean }) {
   const admin = state.user.role === 'admin';
   const [custom, change] = useState(false);
   if (state.user.role === 'learner' && state.apps.length)
     return <Learner state={state} pair={(id) => send({ action: 'pair', id })} />;
   return (
     <>
-      {admin && (
+      {admin && !offline && (
         <Section title="Connect a web app">
           <p>
             Use an app you have permission to edit. Each connector covers one workflow and one exact
@@ -647,6 +653,7 @@ function Connectors({ state, send }: { state: Workspace; send: Send }) {
         <AppCard
           key={a.id + ':' + a.revision}
           app={a}
+          offline={offline}
           aiEnabled={state.aiEnabled}
           role={state.user.role}
           send={send}
@@ -657,11 +664,13 @@ function Connectors({ state, send }: { state: Workspace; send: Send }) {
 }
 function AppCard({
   app: a,
+  offline,
   role,
   send,
   aiEnabled,
 }: {
   app: Connector;
+  offline: boolean;
   role: Role;
   send: Send;
   aiEnabled?: boolean;
@@ -705,7 +714,7 @@ function AppCard({
 });`;
   const snippet = `<script defer src="/muongozo.js"></script>
 <script defer src="/muongozo-setup.js"></script>`;
-  const ready = draft.steps.every((s) => Object.values(s).every((v) => v.trim()));
+  const ready = !draftProblem(draft);
   const buildConfig = () => {
     const blob = new Blob(['(() => {\n' + setup + '\n})();\n'], { type: 'text/javascript' });
     const url = URL.createObjectURL(blob);
@@ -716,7 +725,7 @@ function AppCard({
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
   return (
-    <section className="en-card">
+    <section id={'app-' + a.id} tabIndex={-1} className="en-card">
       <div className="en-row">
         <h2>{a.live?.name ?? draft.name}</h2>
         <span className={a.enabled ? 'en-pill' : 'en-muted'}>
@@ -726,7 +735,7 @@ function AppCard({
       <p>
         {a.origin} · {a.app}
       </p>
-      {a.enabled && (
+      {a.enabled && !offline && (
         <div className="en-row">
           <button className="en-primary" onClick={() => send(command('pair'))}>
             Get pairing code
@@ -742,94 +751,96 @@ function AppCard({
       )}
       {staff && (
         <>
-          <div className="en-teach">
-            <h3>Teach Muongozo</h3>
-            {a.capture ? (
-              <>
-                <p>
-                  {a.capture.steps.length} recorded steps ·{' '}
-                  {suggestion ? 'AI text for review' : 'Local bilingual proposal'}. Review the route
-                  before using it. Learners still see only the published guide.
-                </p>
-                {(suggestion ?? a.capture).steps.map((s, i) => (
-                  <div className="en-proposal" key={s.screen}>
-                    <b>
-                      {i + 1}. {s.screen} · {s.target} →{' '}
-                      {a.capture?.steps[i + 1]?.screen ?? a.capture?.finish}
-                    </b>
-                    <div className="en-fields">
-                      <p lang="sw">
-                        {s.sw} {s.whySw}
-                      </p>
-                      <p lang="en">
-                        {s.en} {s.whyEn}
-                      </p>
+          {!offline && (
+            <div className="en-teach">
+              <h3>Teach Muongozo</h3>
+              {a.capture ? (
+                <>
+                  <p>
+                    {a.capture.steps.length} recorded steps ·{' '}
+                    {suggestion ? 'AI text for review' : 'Local bilingual proposal'}. Review the route
+                    before using it. Learners still see only the published guide.
+                  </p>
+                  {(suggestion ?? a.capture).steps.map((s, i) => (
+                    <div className="en-proposal" key={s.screen}>
+                      <b>
+                        {i + 1}. {s.screen} · {s.target} →{' '}
+                        {a.capture?.steps[i + 1]?.screen ?? a.capture?.finish}
+                      </b>
+                      <div className="en-fields">
+                        <p lang="sw">
+                          {s.sw} {s.whySw}
+                        </p>
+                        <p lang="en">
+                          {s.en} {s.whyEn}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))}
-                {aiEnabled ? (
-                  <>
-                    <p>
-                      Optional AI drafting sends only the displayed screen and control IDs to Anthropic.
-                      Check that these contain no personal information.
-                    </p>
-                    <button disabled={waiting} onClick={suggestion ? () => suggest(undefined) : askAI}>
-                      {waiting
-                        ? 'Drafting…'
-                        : suggestion
-                          ? 'Show local text'
-                          : 'Suggest bilingual text with AI'}
-                    </button>
-                  </>
-                ) : (
-                  <small>AI is off. Use the local text or write your own instructions.</small>
-                )}
-                {failure && <p role="alert">{failure}</p>}
-                <div className="en-row">
-                  <button
-                    className="en-primary"
-                    onClick={() => {
-                      if (dirty && !confirm('Replace unsaved changes in the editor?')) return;
-                      set(suggestion ?? a.capture!);
-                      importing(true);
-                      approve(false);
-                      if (editor.current) {
-                        editor.current.open = true;
-                        editor.current.scrollIntoView({ block: 'start' });
-                      }
-                    }}
-                  >
-                    Review in editor
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (confirm('Discard the recording and keep the saved draft?'))
-                        send(command('discard'));
-                    }}
-                  >
-                    Discard recording
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p>
-                  Get a training code, connect inside the approved app and demonstrate the task. Send the
-                  steps, then refresh here. The recording stays separate from your draft.
-                </p>
-                <div className="en-row">
-                  <button disabled={dirty} onClick={() => send(command('teach'))}>
-                    Get training code
-                  </button>
-                  {demo && !a.enabled && (
-                    <a target="_blank" rel="noreferrer" href={'/connector-example.html#' + a.id}>
-                      Open warehouse <ArrowRight />
-                    </a>
+                  ))}
+                  {aiEnabled ? (
+                    <>
+                      <p>
+                        Optional AI drafting sends only the displayed screen and control IDs to
+                        Anthropic. Check that these contain no personal information.
+                      </p>
+                      <button disabled={waiting} onClick={suggestion ? () => suggest(undefined) : askAI}>
+                        {waiting
+                          ? 'Drafting…'
+                          : suggestion
+                            ? 'Show local text'
+                            : 'Suggest bilingual text with AI'}
+                      </button>
+                    </>
+                  ) : (
+                    <small>AI is off. Use the local text or write your own instructions.</small>
                   )}
-                </div>
-              </>
-            )}
-          </div>
+                  {failure && <p role="alert">{failure}</p>}
+                  <div className="en-row">
+                    <button
+                      className="en-primary"
+                      onClick={() => {
+                        if (dirty && !confirm('Replace unsaved changes in the editor?')) return;
+                        set(suggestion ?? a.capture!);
+                        importing(true);
+                        approve(false);
+                        if (editor.current) {
+                          editor.current.open = true;
+                          editor.current.scrollIntoView({ block: 'start' });
+                        }
+                      }}
+                    >
+                      Review in editor
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (confirm('Discard the recording and keep the saved draft?'))
+                          send(command('discard'));
+                      }}
+                    >
+                      Discard recording
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Get a training code, connect inside the approved app and demonstrate the task. Send
+                    the steps, then refresh here. The recording stays separate from your draft.
+                  </p>
+                  <div className="en-row">
+                    <button disabled={dirty} onClick={() => send(command('teach'))}>
+                      Get training code
+                    </button>
+                    {demo && !a.enabled && (
+                      <a target="_blank" rel="noreferrer" href={'/connector-example.html#' + a.id}>
+                        Open warehouse <ArrowRight />
+                      </a>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {a.issues?.map((issue) => (
             <div key={issue.step} className="en-warning">
               <b>
@@ -848,6 +859,7 @@ function AppCard({
           ))}
           <details ref={editor}>
             <summary>Edit bilingual guide · {draft.steps.length} steps</summary>
+            <Rehearsal key={JSON.stringify(draft)} guide={draft} />
             <p>
               Use distinct screen IDs and tag only safe buttons. Start with the current screen, then give
               the next step its destination screen ID. Use lower-case letters, digits and hyphens.
@@ -861,9 +873,10 @@ function AppCard({
               />
             </label>
             {draft.steps.map((step, i) => (
-              <div className="en-step" key={i}>
+              <div id={'step-' + a.id + '-' + i} tabIndex={-1} className="en-step" key={i}>
                 <div className="en-row">
                   <b>Step {i + 1}</b>
+                  <Move guide={draft} index={i} change={set} />
                   {draft.steps.length > 1 && (
                     <button
                       onClick={() => set({ ...draft, steps: draft.steps.filter((_, j) => j !== i) })}
@@ -931,46 +944,48 @@ function AppCard({
             </label>
             <button
               className="en-primary"
-              disabled={!dirty && !fromCapture}
+              disabled={!ready || (!dirty && !fromCapture)}
               onClick={() => send({ ...command('draft'), guide: draft, fromCapture })}
             >
               Save draft
             </button>
           </details>
-          <details>
-            <summary>Installation and screen map</summary>
-            <p>
-              Host both files at the root of the approved website. The setup file contains the public
-              connector ID and Muongozo address. Add these attributes to your existing elements. Keep the
-              guide slot outside the workspace.
-            </p>
-            <a download href="/muongozo.js">
-              Download muongozo.js
-            </a>
-            <button onClick={buildConfig}>Download muongozo-setup.js</button>
-            <pre>{`<aside id="guide"></aside>
+          {!offline && (
+            <details>
+              <summary>Installation and screen map</summary>
+              <p>
+                Host both files at the root of the approved website. The setup file contains the public
+                connector ID and Muongozo address. Add these attributes to your existing elements. Keep
+                the guide slot outside the workspace.
+              </p>
+              <a download href="/muongozo.js">
+                Download muongozo.js
+              </a>
+              <button onClick={buildConfig}>Download muongozo-setup.js</button>
+              <pre>{`<aside id="guide"></aside>
 <main id="workspace" data-mz-app="${a.app}" data-mz-screen="${draft.steps[0].screen}">
   <button type="button" data-mz-control="${draft.steps[0].target}" data-mz-next="${draft.steps[1]?.screen ?? draft.finish}">…</button>
 </main>`}</pre>
-            {draft.steps.map((s, i) => (
-              <small className="en-list" key={i}>
-                {s.screen} · {s.target} → {draft.steps[i + 1]?.screen ?? draft.finish}
-              </small>
-            ))}
-            <p>
-              Update data-mz-screen only after the next view is ready. Mark sensitive screens with
-              data-mz-private. Place this script after the app mounts.
-            </p>
-            <pre>{snippet}</pre>
-            <details>
-              <summary>Single-page framework setup</summary>
+              {draft.steps.map((s, i) => (
+                <small className="en-list" key={i}>
+                  {s.screen} · {s.target} → {draft.steps[i + 1]?.screen ?? draft.finish}
+                </small>
+              ))}
               <p>
-                Load muongozo.js once, then run the following when the workspace and guide slot are
-                mounted. Call guide.destroy() on unmount.
+                Update data-mz-screen only after the next view is ready. Mark sensitive screens with
+                data-mz-private. Place this script after the app mounts.
               </p>
-              <pre>{setup}</pre>
+              <pre>{snippet}</pre>
+              <details>
+                <summary>Single-page framework setup</summary>
+                <p>
+                  Load muongozo.js once, then run the following when the workspace and guide slot are
+                  mounted. Call guide.destroy() on unmount.
+                </p>
+                <pre>{setup}</pre>
+              </details>
             </details>
-          </details>
+          )}
           {role === 'admin' && (
             <details>
               <summary>Review and publish</summary>
@@ -992,7 +1007,11 @@ function AppCard({
                 reviewed both languages, the app origin and each control. All steps use approved sample
                 data.
               </label>
-              <p>Publishing replaces the guide and ends existing pairing codes and sessions.</p>
+              <p>
+                {offline
+                  ? 'Simulates publication in this preview only.'
+                  : 'Publishing replaces the guide and ends existing pairing codes and sessions.'}
+              </p>
               <button
                 className="en-primary"
                 disabled={!approved || dirty || !ready || fromCapture}

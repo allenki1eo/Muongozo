@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Muongozo · Product roadmap and pilot scorecard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f0f4f3;
+        color: #122f35;
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 32px 28px 50px;
+      }
+      header,
+      footer,
+      .between {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header,
+      footer {
+        font-size: 13px;
+      }
+      header {
+        margin-bottom: 26px;
+      }
+      header b {
+        font-size: 21px;
+        letter-spacing: -0.8px;
+      }
+      header b span {
+        font-weight: 400;
+        color: #45655f;
+      }
+      button,
+      a {
+        display: inline-block;
+        background: white;
+        border: 1px solid #b9ceca;
+        font: 600 14px system-ui;
+        color: #11413d;
+        text-decoration: none;
+        cursor: pointer;
+        padding: 11px 14px;
+      }
+      a {
+        background: #beefd2;
+        border-color: #beefd2;
+      }
+      button:hover,
+      a:hover {
+        background: #d9f4e9;
+      }
+      .hero {
+        background: #073e3b;
+        color: white;
+        padding: clamp(22px, 4vw, 44px);
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 35px;
+        align-items: center;
+      }
+      small,
+      summary,
+      .kicker {
+        font-size: 12px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+      .hero small {
+        color: #a5e4c6;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 55px);
+        margin: 14px 0 17px;
+        max-width: 590px;
+      }
+      h2 {
+        font-size: clamp(25px, 3.2vw, 34px);
+        margin: 28px 0 16px;
+      }
+      h3 {
+        font-size: 21px;
+      }
+      .hero p {
+        max-width: 540px;
+        color: #d9ede9;
+      }
+      .hero aside {
+        border-left: 1px solid #50827a;
+        padding-left: 25px;
+      }
+      .hero aside p {
+        font-size: 15px;
+        margin: 9px 0 20px;
+      }
+      .phase {
+        background: white;
+        margin-bottom: 12px;
+        display: grid;
+        grid-template-columns: 54px 1fr 0.85fr;
+        gap: 20px;
+        padding: 22px;
+        border: 1px solid #dce6e3;
+      }
+      .num {
+        font-size: 23px;
+        font-weight: 650;
+        background: #e3f1ec;
+        color: #006955;
+        padding: 7px;
+        text-align: center;
+        align-self: start;
+      }
+      .phase small {
+        color: #32675f;
+        letter-spacing: 0.7px;
+        font-size: 11px;
+      }
+      .phase p {
+        font-size: 15px;
+        margin-top: 8px;
+        color: #364e56;
+      }
+      .phase h3 {
+        margin-bottom: 6px;
+      }
+      .gate {
+        padding-left: 20px;
+        border-left: 1px solid #d8e6e3;
+      }
+      .gate b {
+        font-size: 14px;
+        color: #08634f;
+      }
+      .note {
+        font-size: 14px;
+        color: #425f63;
+        margin: 0 0 16px;
+      }
+      .pilot {
+        margin-top: 40px;
+        padding-top: 24px;
+        border-top: 2px solid #164f44;
+      }
+      .pilot h2 {
+        margin-top: 10px;
+      }
+      .kicker {
+        color: #116253;
+      }
+      .instructions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .instructions article {
+        background: #dfede8;
+        padding: 19px;
+      }
+      .instructions p {
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      form {
+        margin: 18px 0 12px;
+        padding: 24px;
+        background: white;
+        border: 1px solid #dce6e3;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin: 18px 0;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+        padding: 10px 8px;
+        border-radius: 0;
+        border: 1px solid #b9ceca;
+        font: 16px system-ui;
+        color: #133e39;
+        background: white;
+      }
+      output {
+        display: block;
+        padding: 18px;
+        background: #103e3c;
+        color: white;
+        font-size: 16px;
+      }
+      output b {
+        display: block;
+        font-size: 19px;
+        margin-bottom: 6px;
+      }
+      output[data-flag='hold'] {
+        background: #763d21;
+      }
+      output[data-flag='go'] {
+        background: #005d49;
+      }
+      form .note {
+        margin-top: 12px;
+        margin-bottom: 0;
+      }
+      footer {
+        margin-top: 24px;
+        border-top: 1px solid #b9ceca;
+        padding: 16px 0;
+      }
+      @media (max-width: 730px) {
+        main {
+          padding: 18px 14px;
+        }
+        .hero,
+        .instructions {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .hero aside {
+          border-left: 0;
+          border-top: 1px solid #50827a;
+          padding: 14px 0 0;
+        }
+        .phase {
+          grid-template-columns: 38px 1fr;
+          padding: 15px;
+          gap: 12px;
+        }
+        .num {
+          font-size: 18px;
+        }
+        .gate {
+          grid-column: 2;
+          padding: 0;
+          border: 0;
+        }
+        .fields {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+        form {
+          padding: 15px;
+        }
+        label {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+        header {
+          margin-bottom: 16px;
+        }
+      }
+      @media (max-width: 390px) {
+        .fields {
+          grid-template-columns: 1fr;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 13mm;
+      }
+      @media print {
+        main {
+          zoom: 0.9;
+        }
+        body,
+        main {
+          padding: 0;
+          margin: 0;
+          background: white;
+          color: #112d31;
+          font-size: 10pt;
+        }
+        header {
+          margin-bottom: 10px;
+        }
+        a,
+        button {
+          display: none;
+        }
+        .hero {
+          padding: 15px;
+          display: grid;
+          grid-template-columns: 2fr 1fr;
+          background: white;
+          color: #073e3b;
+          border: 1px solid #a7bdb6;
+        }
+        .hero p,
+        .hero small,
+        .hero aside p {
+          color: #153d37;
+          font-size: 10pt;
+        }
+        .hero aside {
+          padding-left: 12px;
+          border-left: 1px solid #a7bdb6;
+          border-top: none;
+        }
+        h1 {
+          font-size: 23pt;
+          margin: 5px 0;
+        }
+        h2 {
+          margin: 12px 0 7px;
+          font-size: 18pt;
+        }
+        h3 {
+          font-size: 12pt;
+        }
+        .phase {
+          display: grid;
+          grid-template-columns: 32px 1fr 0.9fr;
+          gap: 10px;
+          padding: 10px;
+          margin: 0 0 6px;
+          break-inside: avoid;
+        }
+        .gate {
+          grid-column: auto;
+          border-left: 1px solid #b0c9c2;
+          padding-left: 10px;
+        }
+        .phase p,
+        .note,
+        .phase small,
+        .gate b {
+          font-size: 9pt;
+          line-height: 1.35;
+          margin: 3px 0;
+        }
+        .num {
+          font-size: 12pt;
+        }
+        .pilot {
+          break-before: page;
+          margin: 0;
+        }
+        .instructions,
+        .fields {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        output {
+          background: white !important;
+          color: #103e3c;
+          border: 1px solid #a7bdb6;
+        }
+        .instructions article {
+          padding: 10px;
+        }
+        .instructions p {
+          font-size: 10pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>Hanki <span>/ Muongozo</span></b
+        ><span>PRODUCT ROADMAP &nbsp; · &nbsp; 18 DEC 2026</span
+        ><button id="print" type="button">Print or save PDF</button>
+      </header>
+      <section class="hero">
+        <div>
+          <small>Phase 09 &nbsp; / &nbsp; Studio built for review</small>
+          <h1>Can a learner do it alone next week?</h1>
+          <p>
+            Start with one Tanzanian workplace and one recurring task. Let a trainer teach it once in
+            Kiswahili and English, then measure who can repeat it independently.
+          </p>
+        </div>
+        <aside>
+          <small>Recommended first task</small>
+          <p>
+            Find a delivery from Moshi in a training warehouse. Read the carton count. Use fictional
+            records and keep every action read-only.
+          </p>
+          <a href="#pilot">Open pilot scorecard ↓</a>
+        </aside>
+      </section>
+      <h2>From Studio to a paying customer</h2>
+      <p class="note">
+        Proposed targets and effort estimates for Hanki. Each decision depends on evidence from the
+        previous phase. Partner review time is separate.
+      </p>
+      <section class="phase">
+        <div class="num">10</div>
+        <div>
+          <h3>Private staging</h3>
+          <small>Engineering · 2–3 weeks</small>
+          <p>
+            Deploy a test workspace, migrate the single-process store to a database, add account recovery
+            and audit history, and rehearse backup and rollback.
+          </p>
+        </div>
+        <div class="gate">
+          <b>Advance when</b>
+          <p>
+            Two isolated workspaces pass access, revocation and restore checks. A trainer verifies the
+            full route on a physical Android phone and a computer without an APK or Accessibility
+            permission.
+          </p>
+        </div>
+      </section>
+      <section class="phase">
+        <div class="num">11</div>
+        <div>
+          <h3>Hanki field trial</h3>
+          <small>Trainer + product · 2 weeks</small>
+          <p>
+            Recruit 20 first-time learners. Compare normal teaching with Muongozo. Test Kiswahili
+            comprehension, a slow connection, interrupted pairing and the route to a human trainer.
+          </p>
+        </div>
+        <div class="gate">
+          <b>Advance when</b>
+          <p>
+            At least 8 of 10 guided learners finish without human help, 7 repeat unaided after a week and
+            trainer minutes fall by at least 30%. Resolve every critical issue first.
+          </p>
+        </div>
+      </section>
+      <section class="phase">
+        <div class="num">12</div>
+        <div>
+          <h3>First paid partner pilot</h3>
+          <small>Founder + partner lead · 4 weeks</small>
+          <p>
+            Offer one warehouse or distributor a fixed-scope pilot. Agree a fee, a read-only task, a
+            trainer, support hours and a test environment. Let the owner install the connector.
+          </p>
+        </div>
+        <div class="gate">
+          <b>Advance when</b>
+          <p>
+            The partner pays for the pilot, repeats the field test with its own learners and confirms a
+            positive net time saving including setup. Document a renewal decision.
+          </p>
+        </div>
+      </section>
+      <section class="phase">
+        <div class="num">13</div>
+        <div>
+          <h3>Repeatable onboarding</h3>
+          <small>Product + operations · 3–5 weeks</small>
+          <p>
+            Package installation checks, version rollback, reusable lesson templates and billing. Quote
+            onboarding separately from monthly workspace support in TZS.
+          </p>
+        </div>
+        <div class="gate">
+          <b>Advance when</b>
+          <p>
+            A second organization launches a guide with the kit, without a custom code fork. One customer
+            renews and monthly fees cover recurring delivery costs.
+          </p>
+        </div>
+      </section>
+      <section class="phase">
+        <div class="num">14</div>
+        <div>
+          <h3>Institutional review</h3>
+          <small>Engineering + institution · approval dependent</small>
+          <p>
+            Prepare the data map, retention controls, independent security review, identity integration,
+            incident process and private hosting option. Review requirements with the institution.
+          </p>
+        </div>
+        <div class="gate">
+          <b>Advance when</b>
+          <p>
+            The owner approves a specific sandbox workflow in writing and accepts the test evidence. Keep
+            credentials, one-time codes, payments and final submissions outside guidance.
+          </p>
+        </div>
+      </section>
+      <section class="phase">
+        <div class="num">15</div>
+        <div>
+          <h3>Approved expansion</h3>
+          <small>Partner team · one workflow at a time</small>
+          <p>
+            Evaluate PEPMIS, TRA IDRAS or a bank with its owner. Use a separate practice simulation when
+            access is unavailable. Consider a native SDK only for a willing app owner.
+          </p>
+        </div>
+        <div class="gate">
+          <b>Advance when</b>
+          <p>
+            Each owner accepts the bilingual lesson, measurable learning result, support plan and a
+            tested pause procedure before wider use. These are prospective integrations.
+          </p>
+        </div>
+      </section>
+      <section class="pilot" id="pilot">
+        <div class="kicker">Phase 11 &nbsp; / &nbsp; Field sheet</div>
+        <h2>Measure learning and staff time</h2>
+        <p class="note">
+          Use a comparable task and the same time limit for both groups. This small trial informs the
+          next product decision. Repeat with the partner before making performance claims.
+        </p>
+        <div class="instructions">
+          <article>
+            <b>01 &nbsp; Set a baseline</b>
+            <p>
+              Split 20 new learners into two groups of ten, balanced by device and experience. Randomly
+              assign normal instruction or Muongozo within each pair. Time every minute of human teaching
+              and troubleshooting, including unsuccessful attempts.
+            </p>
+          </article>
+          <article>
+            <b>02 &nbsp; Observe the task</b>
+            <p>
+              Ask <span lang="sw">“Tafuta mzigo wa Moshi. Umeona katoni ngapi?”</span> Count success only
+              when the learner finds the right record and gives the correct count without human help.
+              Allow the guide. Count one first attempt per person.
+            </p>
+          </article>
+          <article>
+            <b>03 &nbsp; Return in seven days</b>
+            <p>
+              Use fresh sample records. Ask both groups to repeat without the guide or trainer. Keep the
+              original denominator, including absences. Record confusing words or controls separately,
+              without personal details.
+            </p>
+          </article>
+        </div>
+        <form id="trial" autocomplete="off">
+          <div class="between">
+            <h3>Trial results</h3>
+            <button type="reset">Clear results</button>
+          </div>
+          <p class="note">
+            Enter group totals. Only this page uses the counts. Print before closing to keep a copy.
+          </p>
+          <div class="fields">
+            <label
+              >Usual teaching · first success / 10<input
+                id="control"
+                type="number"
+                min="0"
+                max="10"
+                required
+            /></label>
+            <label
+              >Muongozo · first success / 10<input id="guided" type="number" min="0" max="10" required
+            /></label>
+            <label
+              >Critical issues still open<input id="issues" type="number" min="0" max="1000" required
+            /></label>
+            <label
+              >Usual teaching · repeat / 10<input id="oldRepeat" type="number" min="0" max="10" required
+            /></label>
+            <label
+              >Muongozo · repeat / 10<input id="repeat" type="number" min="0" max="10" required
+            /></label>
+            <label
+              >Guide setup and edits · min<input
+                id="setup"
+                type="number"
+                min="0"
+                max="100000"
+                step=".1"
+                required
+            /></label>
+            <label
+              >Usual trainer time · min<input
+                id="before"
+                type="number"
+                min=".1"
+                max="100000"
+                step=".1"
+                required
+            /></label>
+            <label
+              >Muongozo trainer time · min<input
+                id="after"
+                type="number"
+                min="0"
+                max="100000"
+                step=".1"
+                required
+            /></label>
+            <label
+              >Expected groups of ten<input id="groups" type="number" min="1" max="10000" required
+            /></label>
+          </div>
+          <output id="result" aria-live="polite"
+            >Complete the nine fields to compare both groups.</output
+          >
+          <p class="note">
+            The proposed decision also requires guided first attempts and repeat results to match or
+            exceed the comparison group. Projected net minutes equal the trainer time difference per
+            group multiplied by expected groups, minus one-time setup. Recalculate if the host or lesson
+            changes.
+          </p>
+        </form>
+        <p>
+          <b>Stop the trial</b> if a guide exposes private information, points at the wrong control or
+          causes an unintended action. Pause the connector, document the affected version, fix the issue
+          and test again before resuming.
+        </p>
+      </section>
+      <footer>
+        <b>Hanki Technologies · Tanzania</b
+        ><span>Planning tool &nbsp; / &nbsp; No live customer results</span>
+      </footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const form = el('trial'),
+        result = el('result');
+      function update() {
+        result.dataset.flag = '';
+        if (!form.checkValidity()) {
+          result.textContent = 'Complete the nine fields using valid group counts and minutes.';
+          return;
+        }
+        const val = (id) => el(id).valueAsNumber;
+        const delta = val('before') - val('after');
+        const rate = (100 * delta) / val('before');
+        const net = delta * val('groups') - val('setup');
+        const todo = [];
+        if (val('issues')) todo.push('Resolve all critical issues and retest.');
+        if (val('guided') < Math.max(8, val('control'))) todo.push('Review first-attempt guidance.');
+        if (val('repeat') < Math.max(7, val('oldRepeat'))) todo.push('Improve independent recall.');
+        if (10 * val('after') > 7 * val('before') + 1e-8) todo.push('Reduce trainer intervention.');
+        if (net <= 0) todo.push('Review setup effort and expected usage.');
+        result.dataset.flag = todo.length ? 'hold' : 'go';
+        const title = document.createElement('b');
+        title.textContent = todo.length ? 'Hold for review' : 'Ready to propose a partner trial';
+        const payback =
+          delta > 0
+            ? 'Positive net savings from group ' + (Math.floor(val('setup') / delta + 1e-9) + 1) + '.'
+            : 'No payback at this rate.';
+        result.replaceChildren(
+          title,
+          document.createTextNode(
+            'Trainer time reduction ' +
+              rate.toFixed(1) +
+              '% · Projected net ' +
+              net.toFixed(1) +
+              ' min. ' +
+              payback +
+              ' ' +
+              todo.join(' '),
+          ),
+        );
+      }
+      form.addEventListener('input', update);
+      form.addEventListener('reset', () => setTimeout(update, 0));
+      form.addEventListener('submit', (e) => e.preventDefault());
+      el('print').addEventListener('click', () => window.print());
+    </script>
+  </body>
+</html>

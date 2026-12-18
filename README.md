@@ -2,6 +2,10 @@
 
 A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
+## Phase 9 · Muongozo Studio
+
+Sign in to **/workplace** as a trainer or administrator for the learner dashboard, connector catalog, visual rehearsal, support queue and per-version pilot checks. Run `npm run offline` and open **build/Muongozo-Studio-9.html** to explore the same controls with fictional data. Start with **Catalog → Dispatch register**. See the [walkthrough and deployment rehearsal](docs/studio-workplace.md). Download and open the [remaining roadmap and pilot calculator](docs/Muongozo-Roadmap.html) in a browser.
+
 ## Phase 8 · Muongozo Knowledge
 
 Run `npm run offline`, open **build/Muongozo-Brain.html** and select **Ninawezaje kuona rekodi ya mzigo wa Moshi?**. Compare the cited text with the warehouse guide. Then ask **Ninaombaje likizo?** to try an unsupported request.

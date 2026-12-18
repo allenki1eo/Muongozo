@@ -1039,7 +1039,7 @@ section.dock[data-stage=paused]{border-top-color:#ca792d}
         return;
       }
       const head = node('header', '', panel);
-      node('b', brand?.name || (guides ? 'Muongozo Copilot' : 'Muongozo · Hanki'), head);
+      node('b', (brand?.assistant ? brand.assistant + ' · ' + brand.name : brand?.name) || (guides ? 'Muongozo Copilot' : 'Muongozo · Hanki'), head);
       button(head, tr('English', 'Kiswahili'), () => {
         lang = lang === 'sw' ? 'en' : 'sw';
         onLanguage?.(lang);

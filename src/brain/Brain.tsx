@@ -19,13 +19,15 @@ export default function Brain({
   state,
   send,
   practice,
+  startWithSources = false,
 }: {
+  startWithSources?: boolean;
   state: Workspace;
   send: Send;
   practice?: () => void;
 }) {
   const offline = !!practice;
-  const [library, manage] = useState(false);
+  const [library, manage] = useState(startWithSources && state.user.role !== 'learner');
   const [lang, switchTo] = useState<Language>('sw');
   const t = (sw: string, en: string) => (lang === 'sw' ? sw : en);
   const [query, set] = useState('');
