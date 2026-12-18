@@ -20,6 +20,9 @@ export default defineConfig({
         MUONGOZO_OPERATOR_PASSWORD: 'test-only-operator-password',
         MUONGOZO_DATA_DIR: join(tmpdir(), 'muongozo-' + randomUUID()),
         ANTHROPIC_API_KEY: '',
+        MUONGOZO_CHAT_URL: 'http://127.0.0.1:3195/v1/chat/completions',
+        MUONGOZO_CHAT_MODEL: 'test-only',
+        MUONGOZO_CHAT_KEY: '',
       },
     },
     {

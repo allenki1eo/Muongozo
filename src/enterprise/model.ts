@@ -1,3 +1,4 @@
+import type { Source, Provider } from '../brain/knowledge';
 export type Role = 'admin' | 'trainer' | 'learner';
 export type Member = { id: string; label: string; role: Role; active: boolean };
 export type Step = {
@@ -34,6 +35,9 @@ export type Run = {
   hints: number[];
 };
 export type Ticket = {
+  knowledge?: boolean;
+  question?: string;
+  reply?: string;
   id: string;
   run: string;
   member: string;
@@ -44,6 +48,9 @@ export type Ticket = {
 };
 export type Brand = { name: string; color: string };
 export type Workspace = {
+  sources?: Source[];
+  provider?: Provider;
+  providers?: Provider[];
   aiEnabled?: boolean;
   brand: Brand;
   user: Member;

@@ -2,6 +2,18 @@
 
 A Kiswahili-first digital tutor. Practise a task, understand each decision and repeat it with different data. The public Academy needs no account, extension, subscription, microphone, AI key or access to another app.
 
+## Phase 8 · Muongozo Knowledge
+
+Run `npm run offline`, open **build/Muongozo-Brain.html** and select **Ninawezaje kuona rekodi ya mzigo wa Moshi?**. Compare the cited text with the warehouse guide. Then ask **Ninaombaje likizo?** to try an unsupported request.
+
+In **Workplace → Knowledge**, trainers import documents, FAQs or captions. Administrators approve passages and can enable optional AI explanations per organization. Learners can pair with a related guide or ask a trainer in **Support**. See the [setup, data boundaries and pilot checks](docs/knowledge.md). The server needs Poppler's `pdftotext` for PDFs and the PDF integration test.
+
+## Phase 7 · Muongozo Copilot
+
+Open [Copilot](http://localhost:3000/copilot.html) or run `npm run offline` and open **build/Muongozo-Copilot.html**. Ask **Nataka kuandaa taarifa ya mwezi**. Select the suggested guide and choose October deliberately. Follow the return pointer, select November and ask **Kwa nini 42?**. The three simulated tasks support optional device memory, local voice on compatible devices and explicit task changes.
+
+In Workplace, a learner can find published guides, check individual progress by version and pair with an approved site. The SDK supports a floating panel, bilingual questions and marked return buttons. [Read the integration and field checks](docs/connectors.md#muongozo-copilot). Connected guides still require owner-installed controls and a new pairing for each attempt.
+
 ## Phase 6 · Teach Muongozo
 
 After `npm run offline`, open **build/Muongozo-Connector.html**. Select **Teach Muongozo → Anza kurekodi → Deliveries → View record → Hakiki → Hariri**. Edit the bilingual instructions and select **Jaribu kama mwanafunzi**. Ask **Kwa nini?** during replay. The local preview works offline and resets when you reload.
