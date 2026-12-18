@@ -616,7 +616,7 @@
   }
 }
 
-.academy nav .a-live {
+.academy nav :is(.a-live,.a-copilot) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -626,8 +626,8 @@
   font-weight: 700;
   min-height: 44px;
 }
-.academy nav .a-live:hover {text-decoration: underline}
-@media(max-width: 820px) {
+.academy nav :is(.a-live,.a-copilot):hover {text-decoration: underline}
+@media(max-width: 1020px) {
   .academy nav {flex-wrap: wrap; column-gap: 6px; row-gap: 0;}
-  .academy nav .a-live {flex-basis:100%;justify-content:center;background:#eeeaff}
+  .academy nav :is(.a-live,.a-copilot) {flex-basis:100%;justify-content:center;background:#eeeaff}
 }

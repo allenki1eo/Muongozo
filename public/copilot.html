@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="sw">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>Muongozo Copilot · Hanki Desk</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f5f7;
+        color: #172a3c;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        background: white;
+        border: 1px solid #c8d5dd;
+        padding: 10px 15px;
+        font-size: 14px;
+        font-weight: 600;
+        min-height: 44px;
+      }
+      button:hover {
+        background: #e7f5f2;
+        border-color: #2c8675;
+      }
+      button:focus-visible {
+        outline: 3px solid #d47823;
+        outline-offset: 3px;
+      }
+      nav {
+        background: #102637;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 4vw;
+        gap: 10px;
+      }
+      nav b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        letter-spacing: -0.7px;
+      }
+      nav small {
+        color: #9ee1d0;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      nav svg {
+        width: 27px;
+        color: #71e2c2;
+      }
+      main {
+        padding: clamp(24px, 4vw, 60px) 0 120px;
+        margin: 0 450px 0 4vw;
+        max-width: 980px;
+      }
+      .line,
+      .spread,
+      .item,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .line {
+        margin-bottom: 27px;
+        flex-wrap: wrap;
+      }
+      .line button,
+      .back {
+        border: 0;
+        background: transparent;
+        padding: 5px 0;
+        color: #37566c;
+      }
+      .line button:hover,
+      .back:hover {
+        text-decoration: underline;
+      }
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #36586d;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(29px, 3.5vw, 44px);
+        line-height: 1.13;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.03em;
+      }
+      p {
+        color: #52657a;
+        margin: 8px 0 22px;
+      }
+      .hero {
+        background: #074e50;
+        color: white;
+        padding: 25px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 24px 0;
+      }
+      .hero .eyebrow {
+        color: #9be5d5;
+      }
+      .hero b {
+        display: block;
+        font-size: 36px;
+        letter-spacing: -1px;
+        margin: 3px 0;
+      }
+      .hero small {
+        color: #e2f7f4;
+      }
+      .hero svg {
+        width: 46%;
+        max-width: 310px;
+      }
+      .list {
+        background: white;
+        border: 1px solid #d9e1e7;
+        margin: 14px 0;
+      }
+      .item {
+        width: 100%;
+        border: 0;
+        text-align: left;
+        padding: 17px 21px;
+        justify-content: flex-start;
+        gap: 16px;
+      }
+      .item + .item {
+        border-top: 1px solid #e6ebee;
+      }
+      .item small {
+        display: block;
+        margin-top: 3px;
+        color: #52657a;
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .item b {
+        font-size: 16px;
+      }
+      .item i {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        color: #117365;
+        background: #e8f6f2;
+        flex: none;
+      }
+      .item svg {
+        width: 23px;
+      }
+      .item span:last-child {
+        margin-left: auto;
+        color: #046555;
+        font-size: 22px;
+      }
+      .paper {
+        background: white;
+        border: 1px solid #d4e0e4;
+        padding: 25px;
+        margin: 22px 0;
+      }
+      .paper .spread {
+        padding: 16px 0;
+        border-bottom: 1px solid #edf0f3;
+      }
+      .paper .spread:last-child {
+        border: 0;
+      }
+      .paper b {
+        text-align: right;
+      }
+      .actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        margin: 20px 0;
+      }
+      .primary {
+        background: #026758;
+        color: white;
+        border-color: #026758;
+      }
+      .primary:hover {
+        background: #064d45;
+      }
+      .note {
+        background: #e5f4ee;
+        color: #085647;
+        border-left: 3px solid #188272;
+        padding: 14px 16px;
+        margin: 18px 0;
+      }
+      footer {
+        margin-top: 25px;
+        font-size: 13px;
+        color: #536678;
+      }
+      @media (max-width: 970px) {
+        main {
+          margin-right: 435px;
+          margin-left: 20px;
+        }
+        .hero svg {
+          display: none;
+        }
+        .hero {
+          padding: 15px;
+        }
+        .line {
+          margin: 0 0 10px;
+        }
+        .item {
+          padding: 11px;
+        }
+        .item i {
+          display: none;
+        }
+      }
+      @media (max-width: 740px) {
+        main {
+          margin: 0 auto;
+          width: 92%;
+          padding: 10px 0 56dvh;
+        }
+        nav {
+          padding: 9px 4%;
+        }
+        nav b {
+          font-size: 16px;
+        }
+        nav small {
+          font-size: 10px;
+        }
+        .hero {
+          display: none;
+        }
+        p {
+          font-size: 14px;
+          margin: 6px 0 15px;
+        }
+        .line {
+          gap: 2px;
+          margin: 0;
+        }
+        .item {
+          padding: 12px 13px;
+        }
+        .item small {
+          display: none;
+        }
+        .item i {
+          display: grid;
+          width: 30px;
+          height: 30px;
+        }
+        .item svg {
+          width: 18px;
+        }
+        .item b {
+          font-size: 15px;
+        }
+        .list {
+          margin-top: 10px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        .paper {
+          margin: 10px 0;
+          padding: 12px;
+        }
+        .paper .spread {
+          padding: 9px 0;
+          font-size: 14px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .line button {
+          font-size: 13px;
+        }
+        .actions {
+          margin: 12px 0;
+        }
+        html {
+          scroll-padding-bottom: 45dvh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <b
+        ><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="4">
+          <path d="M4 2v26M26 2v26M4 20L26 10" /></svg
+        >Hanki Desk</b
+      ><small id="demo">Ofisi ya mazoezi</small>
+    </nav>
+    <main id="desk" data-mz-app="desk-v1" data-mz-screen="home"></main>
+    <aside id="guide"></aside>
+    <script src="./muongozo.js"></script>
+    <script>
+      const root = document.getElementById('desk');
+      let lang = 'sw',
+        screen = 'home',
+        last = 'home';
+      const t = (sw, en) => (lang === 'sw' ? sw : en);
+      const icons = {
+        report: 'M4 3h16v18H4z M8 16v-4m4 4V7m4 9v-6',
+        receipt: 'M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2z M9 10h6m-6 4h4',
+        stock: 'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10M8 4l9 5',
+        calendar: 'M3 5h18v16H3z M3 10h18M8 3v4m8-4v4',
+      };
+      function item(icon, action, to, label, detail) {
+        return (
+          '<button class="item" type="button" data-mz-control="' +
+          action +
+          '" data-mz-return="' +
+          to +
+          '" data-mz-next="' +
+          to +
+          '"><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="' +
+          icons[icon] +
+          '"/></svg></i><span><b>' +
+          label +
+          '</b><small>' +
+          detail +
+          '</small></span><span aria-hidden="true">→</span></button>'
+        );
+      }
+      function back(to, label) {
+        return (
+          '<button class="back" type="button" data-mz-next="' +
+          to +
+          '" data-mz-return="' +
+          to +
+          '">← ' +
+          label +
+          '</button>'
+        );
+      }
+      function heading(name, help) {
+        return '<h1>' + name + '</h1><p>' + help + '</p>';
+      }
+      function paper(rows) {
+        return (
+          '<div class="paper">' +
+          rows
+            .map(([a, b]) => '<div class="spread"><span>' + a + '</span><b>' + b + '</b></div>')
+            .join('') +
+          '</div>'
+        );
+      }
+      const home = () => t('Mwanzo', 'Home');
+      function render(next) {
+        screen = next;
+        document.documentElement.lang = lang;
+        document.getElementById('demo').textContent = t('Ofisi ya mazoezi', 'Practice office');
+        root.toggleAttribute('data-mz-private', screen === 'private');
+        let content = '';
+        let top =
+          screen === 'home'
+            ? '<span class="eyebrow">SHINYANGA &nbsp; / &nbsp; TZ–04</span>'
+            : back('home', home());
+        if (screen === 'home') {
+          content =
+            heading(
+              t('Habari, Asha', 'Hello, Asha'),
+              t('Chagua kazi au muulize Muongozo.', 'Select a task or ask Muongozo.'),
+            ) +
+            '<div class="hero"><div><div class="eyebrow">' +
+            t('Novemba 2026', 'November 2026') +
+            '</div><b>42 / 50</b><small>' +
+            t('Katoni zilizohesabiwa', 'Cartons counted') +
+            '</small></div><svg role="img" aria-label="8 + 12 + 10 + 12 = 42" viewBox="0 0 280 92"><path stroke="#357273" d="M0 73h280M0 44h280M0 15h280"/><path stroke="#72d1be" stroke-width="35" d="M35 73V33M105 73V13M175 73V23"/><path stroke="#fce7a6" stroke-width="35" d="M245 73V13"/><g font-size="11" text-anchor="middle" fill="#c6ece3"><text x="35" y="89">01</text><text x="105" y="89">02</text><text x="175" y="89">03</text><text x="245" y="89">04</text></g></svg></div>' +
+            '<div class="list">' +
+            item(
+              'report',
+              'reports',
+              'months',
+              t('Taarifa za mwezi', 'Monthly reports'),
+              t('Andaa rasimu ya taarifa', 'Prepare a report draft'),
+            ) +
+            item(
+              'receipt',
+              'receipts',
+              'files',
+              t('Risiti', 'Receipts'),
+              t('Mafuta na vifaa vya ofisi', 'Fuel and office supplies'),
+            ) +
+            item(
+              'stock',
+              'inventory',
+              'stock',
+              t('Stoo', 'Inventory'),
+              t('Hakiki idadi ya katoni', 'Check the carton count'),
+            ) +
+            '</div>';
+        } else if (screen === 'months') {
+          content =
+            heading(
+              t('Taarifa za mwezi', 'Monthly reports'),
+              t('Chagua mwezi wa taarifa.', 'Choose a reporting month.'),
+            ) +
+            '<div class="list">' +
+            item(
+              'calendar',
+              'october',
+              'old',
+              t('Oktoba 2026', 'October 2026'),
+              t('Imekamilika', 'Complete'),
+            ) +
+            item(
+              'calendar',
+              'november',
+              'preview',
+              t('Novemba 2026', 'November 2026'),
+              t('Rasimu', 'Draft'),
+            ) +
+            '</div>';
+        } else if (screen === 'old') {
+          content =
+            heading(
+              t('Oktoba 2026', 'October 2026'),
+              t('Taarifa hii imekamilika.', 'This report is complete.'),
+            ) + back('months', t('Rudi kwenye miezi', 'Back to months'));
+        } else if (screen === 'preview' || screen === 'draft') {
+          content =
+            heading(t('Novemba 2026', 'November 2026'), t('Taarifa ya stoo', 'Inventory report')) +
+            paper([
+              [t('Lengo', 'Target'), '50'],
+              [t('Zilizohesabiwa', 'Counted'), '42'],
+              [t('Zilizobaki', 'Remaining'), '8'],
+            ]) +
+            (screen === 'preview'
+              ? '<div class="actions"><button class="primary" type="button" data-mz-control="review" data-mz-next="draft">' +
+                t('Hakiki rasimu', 'Review draft') +
+                '</button>' +
+                back('months', t('Miezi', 'Months')) +
+                '</div>'
+              : '<div class="note">' +
+                t(
+                  'Umehakiki rasimu. Hakuna taarifa iliyotumwa.',
+                  'Draft reviewed. Nothing was submitted.',
+                ) +
+                '</div>');
+        } else if (screen === 'files') {
+          content =
+            heading(t('Risiti', 'Receipts'), t('Chagua risiti moja.', 'Choose a receipt.')) +
+            '<div class="list">' +
+            item('receipt', 'fuel', 'record', t('Mafuta', 'Fuel'), 'GR–017 · 12/11/2026') +
+            item(
+              'receipt',
+              'pens',
+              'other',
+              t('Vifaa vya ofisi', 'Office supplies'),
+              'GR–012 · 03/11/2026',
+            ) +
+            '</div>';
+        } else if (screen === 'record' || screen === 'other') {
+          const fuel = screen === 'record';
+          content =
+            heading(
+              fuel ? t('Mafuta', 'Fuel') : t('Vifaa vya ofisi', 'Office supplies'),
+              fuel ? 'GR–017' : 'GR–012',
+            ) +
+            paper([
+              [t('Tarehe', 'Date'), fuel ? '12/11/2026' : '03/11/2026'],
+              [t('Jumla', 'Total'), fuel ? 'TZS 84,000' : 'TZS 12,000'],
+            ]) +
+            back('files', t('Rudi kwenye risiti', 'Back to receipts'));
+        } else if (screen === 'stock') {
+          content =
+            heading(t('Stoo', 'Inventory'), t('Katoni zilizopo kwa sasa', 'Current carton count')) +
+            paper([
+              ['Shinyanga', '24'],
+              ['Moshi', '18'],
+              [t('Jumla', 'Total'), '42'],
+            ]);
+        } else {
+          top = '<span class="eyebrow">HANKI</span>';
+          content =
+            heading(
+              t('Sehemu binafsi', 'Private area'),
+              t('Huna haja ya kuandika taarifa zozote.', 'No credentials are needed here.'),
+            ) + back(last, t('Rudi kwenye kazi', 'Return to work'));
+        }
+        root.innerHTML =
+          '<div class="line">' +
+          top +
+          (screen === 'private'
+            ? ''
+            : '<button type="button" data-mz-next="private">' +
+              t('Sehemu binafsi', 'Private area') +
+              '</button>') +
+          '</div>' +
+          content +
+          '<footer>' +
+          t(
+            'Takwimu za mfano tu · Hakuna taarifa inayotumwa.',
+            'Sample data only · No information is sent.',
+          ) +
+          '</footer>';
+        root.dataset.mzScreen = screen;
+      }
+      root.addEventListener('click', (event) => {
+        const link = event.target.closest('button[data-mz-next]');
+        if (!link) return;
+        if (link.dataset.mzNext === 'private') last = screen;
+        render(link.dataset.mzNext);
+        window.scrollTo(0, 0);
+      });
+      render(screen);
+      function step(screen, target, sw, en, whySw, whyEn, answers = []) {
+        return { screen, target, sw, en, whySw, whyEn, answers };
+      }
+      const guides = [
+        {
+          key: 'task-report',
+          name: 'November report',
+          sw: 'Kuandaa taarifa ya mwezi',
+          en: 'Prepare a monthly report',
+          aliases: ['ripoti ya mwezi', 'taarifa yangu', 'rasimu'],
+          finish: 'draft',
+          steps: [
+            step(
+              'home',
+              'reports',
+              'Chagua “Taarifa za mwezi”.',
+              'Choose “Monthly reports”.',
+              'Hapa unaweza kuchagua mwezi na kuhakiki rasimu.',
+              'This is where you select a month and review the draft.',
+            ),
+            step(
+              'months',
+              'november',
+              'Chagua “Novemba 2026”.',
+              'Select “November 2026”.',
+              'Oktoba imekamilika. Rasimu ya Novemba bado iko wazi.',
+              'October is complete. The November draft is still open.',
+              [
+                {
+                  terms: ['mwezi upi', 'mwezi gani', 'which month', 'october', 'oktoba'],
+                  sw: 'Chagua Novemba 2026. Oktoba imekamilika, na taarifa yake haihitaji kubadilishwa.',
+                  en: 'Select November 2026. October is complete and needs no edits.',
+                },
+              ],
+            ),
+            step(
+              'preview',
+              'review',
+              'Hakiki idadi ya katoni 42, kisha chagua “Hakiki rasimu”.',
+              'Check the 42 cartons, then choose “Review draft”.',
+              'Lengo ni katoni 50. Zilizohesabiwa ni 42, hivyo zimebaki 8. Hakuna taarifa itakayotumwa.',
+              'The target is 50. With 42 counted, 8 remain. This does not submit a report.',
+              [
+                {
+                  terms: ['itatuma', 'nitatuma', 'kutuma', 'submit', 'send', 'itatumwa', 'inatuma'],
+                  sw: 'Kitufe hiki kinahakiki rasimu ya mazoezi pekee. Hakuna taarifa inayotumwa.',
+                  en: 'This button only reviews a practice draft. Nothing is submitted.',
+                },
+                {
+                  terms: ['42', 'how many', 'ngapi', 'baki', 'remaining'],
+                  sw: 'Shinyanga ina katoni 24 na Moshi ina 18. Jumla ni 42. Zimebaki 8 kufikia lengo la 50.',
+                  en: 'Shinyanga has 24 cartons and Moshi has 18. That makes 42, leaving 8 to reach the target of 50.',
+                },
+              ],
+            ),
+          ],
+        },
+        {
+          key: 'task-receipt',
+          name: 'Fuel receipt',
+          sw: 'Kupata risiti ya mafuta',
+          en: 'Find the fuel receipt',
+          aliases: ['stakabadhi'],
+          finish: 'record',
+          steps: [
+            step(
+              'home',
+              'receipts',
+              'Chagua “Risiti”.',
+              'Choose “Receipts”.',
+              'Risiti zimepangwa kulingana na aina ya matumizi.',
+              'Receipts are grouped by expense type.',
+            ),
+            step(
+              'files',
+              'fuel',
+              'Chagua “Mafuta” yenye namba GR–017.',
+              'Choose “Fuel” with reference GR–017.',
+              'Namba ya risiti inakusaidia kutofautisha matumizi ya mafuta na vifaa vya ofisi.',
+              'The reference distinguishes fuel from office supplies.',
+              [
+                {
+                  terms: ['kiasi', 'shilingi', 'bei', 'ngapi', 'how much', 'amount', 'total'],
+                  sw: 'Risiti ya mfano ya mafuta ni ya TZS 84,000. Hakikisha namba yake ni GR–017.',
+                  en: 'The sample fuel receipt totals TZS 84,000. Verify the reference GR–017.',
+                },
+              ],
+            ),
+          ],
+        },
+        {
+          key: 'task-stock',
+          name: 'Stock count',
+          sw: 'Kuangalia bidhaa stoo',
+          en: 'Check stock',
+          aliases: ['idadi ya katoni', 'cartons', 'inventory', 'mzigo'],
+          finish: 'stock',
+          steps: [
+            step(
+              'home',
+              'inventory',
+              'Chagua “Stoo” kuona idadi ya katoni.',
+              'Choose “Inventory” to see the carton count.',
+              'Hapa utaona idadi ya katoni kwa kila eneo na jumla yake.',
+              'This shows the count for each location and the overall total.',
+            ),
+          ],
+        },
+      ];
+      Muongozo.copilot({
+        root,
+        slot: document.getElementById('guide'),
+        app: 'desk-v1',
+        guides,
+        memory: true,
+        resumePractice: render,
+        onLanguage: (next) => {
+          lang = next;
+          render(screen);
+        },
+      });
+    </script>
+  </body>
+</html>

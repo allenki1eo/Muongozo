@@ -208,6 +208,7 @@ export default function Academy({ live = false }: { live?: boolean }) {
               </button>
             );
           })}
+          {live && <a href="/copilot.html" className="a-copilot">Muongozo Copilot <ArrowRight/></a>}
           {live && <a href="/live" className="a-live">{t('Niongoze kwenye mfumo', 'Live guide')} <ArrowRight/></a>}
         </nav>
         <div className="a-heading">

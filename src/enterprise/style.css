@@ -369,3 +369,12 @@
 .en-teach small {
   margin: 12px 0;
 }
+
+.en-app .en-voice {
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+.en-voice .mt-voice,
+.en-voice .mz-speech {
+  flex-basis: 100%;
+}

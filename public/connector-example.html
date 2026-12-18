@@ -142,6 +142,8 @@
           gap: 15px;
           margin-top: 16px;
         }
+        body.connected {padding-bottom:54dvh;}
+        html:has(body.connected) { scroll-padding-bottom:44dvh; }
         .grid > * {
           width: 100%;
         }
@@ -270,7 +272,8 @@
       const id = location.hash.slice(1);
       if (location.protocol !== 'file:' && /^[a-f0-9-]{36}$/.test(id)) {
         document.getElementById('mode').textContent = 'Connect using your five-minute code.';
-        Muongozo.mount({ ...base, id, server: location.origin });
+        document.body.classList.add("connected");
+        Muongozo.mount({ ...base, id, server: location.origin, floating: true });
       } else {
         document.getElementById('mode').textContent = 'Find the delivery from Moshi.';
         Muongozo.practice({
