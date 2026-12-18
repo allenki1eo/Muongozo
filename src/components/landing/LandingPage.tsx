@@ -2,19 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import clsx from 'clsx';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  FileCode2,
-  Globe,
-  HardDrive,
-  Lock,
-  Terminal,
-} from 'lucide-react';
-import HeroCoachDemo from './HeroCoachDemo';
-import ModuleExplorer from './ModuleExplorer';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { MuongozoLogo } from '../MuongozoLogo';
+import { HeroCoachDemo } from './HeroCoachDemo';
+import { ModuleExplorer } from './ModuleExplorer';
 import {
   closingCopy,
   footerCopy,
@@ -28,110 +19,83 @@ import {
   type Lang,
 } from './copy';
 
-function MuongozoMark() {
-  return (
-    <svg
-      viewBox="0 0 36 36"
-      width="32"
-      height="32"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect width="36" height="36" rx="9" fill="#0D5C54" />
-      <path
-        d="M8 25.5V10.5L18 20L28 10.5V25.5"
-        stroke="#F6F3EC"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-      <circle cx="18" cy="27.5" r="2.2" fill="#D98A1A" />
-    </svg>
-  );
-}
+const PILLAR_TONES = ['text-hanki-hib', 'text-hanki-sun', 'text-hanki-lake'] as const;
 
 export default function LandingPage() {
   const [lang, setLang] = useState<Lang>('en');
 
   return (
     <div
-      lang={lang}
       data-landing="true"
-      className="min-h-screen bg-[#F6F3EC] text-[#121820] font-sans antialiased selection:bg-[#0D5C54] selection:text-white"
+      lang={lang}
+      className="min-h-screen bg-hanki-bg font-sans text-hanki-ink antialiased selection:bg-hanki-sun selection:text-hanki-sunInk"
     >
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#E4DED2] bg-[#F6F3EC]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 h-16">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <MuongozoMark />
-              <span className="text-[17px] font-bold tracking-tight text-[#121820]">
+      <header className="sticky top-0 z-40 border-b border-hanki-border bg-hanki-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-2.5">
+              <MuongozoLogo size={32} />
+              <span className="text-base font-semibold tracking-tight text-hanki-ink">
                 Muongozo
               </span>
             </Link>
-            <span className="hidden sm:inline-block h-4 w-px bg-[#D8D0C1]" aria-hidden="true" />
+            <span className="hidden text-hanki-border sm:inline" aria-hidden="true">
+              /
+            </span>
             <a
               href="https://hanki.co.tz"
               target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#5A6573] transition hover:text-[#0D5C54] truncate"
+              rel="noreferrer"
+              className="hidden text-xs text-hanki-sub transition hover:text-hanki-ink sm:inline"
             >
               {t(lang, navCopy.byHanki)}
-              <ArrowUpRight className="h-3 w-3 shrink-0" />
             </a>
           </div>
 
-          <nav
-            aria-label="Primary"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#45505E]"
-          >
-            <a href="#how-it-works" className="transition hover:text-[#121820]">
+          <nav className="hidden items-center gap-6 text-sm text-hanki-sub md:flex">
+            <a href="#how-it-works" className="transition hover:text-hanki-ink">
               {t(lang, navCopy.howItWorks)}
             </a>
-            <a href="#modules" className="transition hover:text-[#121820]">
+            <a href="#modules" className="transition hover:text-hanki-ink">
               {t(lang, navCopy.modules)}
             </a>
-            <a href="#workplace" className="transition hover:text-[#121820]">
+            <a href="#workplace" className="transition hover:text-hanki-ink">
               {t(lang, navCopy.workplace)}
             </a>
-            <a href="#offline" className="transition hover:text-[#121820]">
+            <a href="#offline" className="transition hover:text-hanki-ink">
               {t(lang, navCopy.offline)}
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            {/* Bilingual toggle */}
+          <div className="flex items-center gap-2.5">
             <div
               role="group"
               aria-label="Language"
-              className="inline-flex items-center rounded-lg border border-[#DCD5C7] bg-white p-0.5 text-xs font-semibold"
+              className="inline-flex rounded-md border border-hanki-border bg-hanki-card p-0.5 font-mono text-xs"
             >
               <button
                 type="button"
                 data-lang-btn="en"
-                aria-pressed={lang === 'en'}
                 onClick={() => setLang('en')}
-                className={clsx(
-                  'rounded-md px-2.5 py-1 transition',
-                  lang === 'en'
-                    ? 'bg-[#121820] text-[#F6F3EC]'
-                    : 'text-[#5A6573] hover:text-[#121820]',
-                )}
+                className={
+                  'rounded px-2 py-1 transition ' +
+                  (lang === 'en'
+                    ? 'bg-hanki-secondary font-semibold text-hanki-ink'
+                    : 'text-hanki-sub hover:text-hanki-ink')
+                }
               >
                 EN
               </button>
               <button
                 type="button"
                 data-lang-btn="sw"
-                aria-pressed={lang === 'sw'}
                 onClick={() => setLang('sw')}
-                className={clsx(
-                  'rounded-md px-2.5 py-1 transition',
-                  lang === 'sw'
-                    ? 'bg-[#121820] text-[#F6F3EC]'
-                    : 'text-[#5A6573] hover:text-[#121820]',
-                )}
+                className={
+                  'rounded px-2 py-1 transition ' +
+                  (lang === 'sw'
+                    ? 'bg-hanki-secondary font-semibold text-hanki-ink'
+                    : 'text-hanki-sub hover:text-hanki-ink')
+                }
               >
                 SW
               </button>
@@ -139,190 +103,202 @@ export default function LandingPage() {
 
             <Link
               href="/academy"
-              className="hidden sm:inline-flex items-center rounded-lg border border-[#D8D0C1] bg-white px-3.5 py-2 text-xs font-semibold text-[#121820] transition hover:border-[#B9B09F] hover:bg-[#FAF8F3]"
+              className="hidden rounded-md px-3 py-1.5 text-sm text-hanki-sub transition hover:text-hanki-ink sm:inline-block"
             >
               {t(lang, navCopy.academy)}
             </Link>
+
             <Link
               href="/live"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D5C54] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#094740]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-hanki-sun px-3.5 py-1.5 text-sm font-semibold text-hanki-sunInk transition hover:brightness-105"
             >
               {t(lang, navCopy.liveCta)}
-              <ArrowRight className="h-3.5 w-3.5 hidden sm:inline" />
             </Link>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="mx-auto max-w-6xl px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-6 space-y-6 lg:pt-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#DCD5C7] bg-white px-3 py-1 text-[11px] font-mono font-medium uppercase tracking-wider text-[#0D5C54]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D98A1A]" />
-                {t(lang, heroCopy.eyebrow)}
-              </div>
-
-              <h1 className="font-serif text-[2.4rem] sm:text-[3.25rem] font-medium leading-[1.08] tracking-[-0.025em] text-[#121820]">
-                {t(lang, heroCopy.title)}
-              </h1>
-
-              <p className="text-base sm:text-[17px] leading-[1.65] text-[#45505E] max-w-xl">
-                {t(lang, heroCopy.lead)}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/live"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0D5C54] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#094740]"
-                >
-                  {t(lang, heroCopy.primaryCta)}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/academy"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#CFC7B7] bg-white px-5 py-3 text-sm font-semibold text-[#121820] transition hover:border-[#A89E8B] hover:bg-[#FAF8F3]"
-                >
-                  {t(lang, heroCopy.secondaryCta)}
-                </Link>
-                <a
-                  href="/copilot.html"
-                  className="inline-flex items-center gap-1 px-2 py-2 text-sm font-medium text-[#0D5C54] underline-offset-4 hover:underline"
-                >
-                  {t(lang, heroCopy.tertiaryCta)}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-
-              {/* Grounded factual strip */}
-              <div className="pt-5 border-t border-[#E2DBD0] grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6">
-                {heroCopy.facts.map((fact) => (
-                  <div key={fact.en} className="flex items-center gap-2 text-xs font-medium text-[#374250]">
-                    <Check className="h-3.5 w-3.5 text-[#0D5C54] shrink-0 stroke-[2.5]" />
-                    <span>{t(lang, fact)}</span>
-                  </div>
-                ))}
-              </div>
+        <section className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14">
+          <div className="max-w-4xl">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-hanki-sub sm:text-xs sm:tracking-[0.14em]">
+              <span>{t(lang, heroCopy.eyebrow)}</span>
+              <span className="hidden h-px w-8 bg-hanki-border sm:inline-block" aria-hidden="true" />
+              <span className="whitespace-nowrap text-hanki-sun">EN · SW</span>
             </div>
 
-            <div className="lg:col-span-6">
-              <HeroCoachDemo lang={lang} />
+            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-hanki-ink sm:text-5xl lg:text-[3.75rem]">
+              {t(lang, heroCopy.title)}
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-hanki-sub sm:text-lg">
+              {t(lang, heroCopy.lead)}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/live"
+                className="inline-flex items-center gap-2 rounded-md bg-hanki-sun px-5 py-2.5 text-sm font-semibold text-hanki-sunInk transition hover:brightness-105"
+              >
+                {t(lang, heroCopy.primaryCta)}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/academy"
+                className="inline-flex items-center gap-2 rounded-md border border-hanki-border bg-hanki-secondary px-5 py-2.5 text-sm font-medium text-hanki-ink transition hover:border-hanki-input hover:bg-hanki-accent"
+              >
+                {t(lang, heroCopy.secondaryCta)}
+              </Link>
+              <Link
+                href="/copilot.html"
+                className="inline-flex items-center gap-1.5 px-2 py-2 font-mono text-xs text-hanki-sub transition hover:text-hanki-lake"
+              >
+                {t(lang, heroCopy.tertiaryCta)}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
+          </div>
+
+          <div className="mt-12">
+            <HeroCoachDemo lang={lang} />
           </div>
         </section>
 
-        {/* How it works — 4-step editorial ledger */}
-        <section
-          id="how-it-works"
-          className="border-t border-[#E4DED2] bg-white py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-2xl space-y-3">
-              <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0D5C54]">
-                {t(lang, pedagogyCopy.eyebrow)}
+        <div className="h-1.5 w-full hanki-weave" aria-hidden="true" />
+
+        <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <div className="max-w-2xl">
+            <div className="font-mono text-xs text-hanki-sun">01</div>
+            <h2 className="mt-2 font-display text-3xl font-medium leading-tight tracking-tight text-hanki-ink sm:text-4xl">
+              {t(lang, pedagogyCopy.title)}
+            </h2>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 border-t border-hanki-border sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-hanki-border">
+            {pedagogyCopy.steps.map((step) => (
+              <div
+                key={step.num}
+                className="border-b border-hanki-border py-6 sm:pr-6 lg:border-b-0 lg:px-6 lg:first:pl-0 lg:last:pr-0"
+              >
+                <div className="font-mono text-xs text-hanki-sun">{step.num}</div>
+                <h3 className="mt-3 text-base font-semibold text-hanki-ink">
+                  {t(lang, step.title)}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-hanki-sub">
+                  {t(lang, step.body)}
+                </p>
               </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#121820] leading-[1.15]">
-                {t(lang, pedagogyCopy.title)}
+            ))}
+          </div>
+        </section>
+
+        <section id="modules" className="border-t border-hanki-border bg-hanki-bg py-20">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="mb-10 max-w-2xl">
+              <div className="font-mono text-xs text-hanki-sun">02</div>
+              <h2 className="mt-2 font-display text-3xl font-medium leading-tight tracking-tight text-hanki-ink sm:text-4xl">
+                {t(lang, modulesCopy.title)}
               </h2>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {pedagogyCopy.steps.map((step) => (
-                <article
-                  key={step.num}
-                  className="border-t-2 border-[#121820] pt-5 space-y-3"
+            <ModuleExplorer lang={lang} />
+          </div>
+        </section>
+
+        <section id="workplace" className="border-t border-hanki-border py-20">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="font-mono text-xs text-hanki-sun">03</div>
+              <h2 className="mt-2 font-display text-3xl font-medium leading-tight tracking-tight text-hanki-ink sm:text-4xl">
+                {t(lang, workplaceCopy.title)}
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-hanki-sub sm:text-base">
+                {t(lang, workplaceCopy.body)}
+              </p>
+
+              <div className="mt-7 flex flex-col items-start gap-2.5">
+                <Link
+                  href="/workplace"
+                  className="inline-flex items-center gap-2 rounded-md bg-hanki-sun px-4 py-2 text-sm font-semibold text-hanki-sunInk transition hover:brightness-105"
                 >
-                  <div className="font-mono text-xs font-semibold text-[#0D5C54]">
-                    {step.num}
+                  {t(lang, workplaceCopy.primaryCta)}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <div className="flex flex-wrap gap-4 pt-1 font-mono text-xs text-hanki-sub">
+                  <Link
+                    href="/connector-example.html"
+                    className="inline-flex items-center gap-1 transition hover:text-hanki-lake"
+                  >
+                    {t(lang, workplaceCopy.secondaryCta)}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center gap-1 transition hover:text-hanki-lake"
+                  >
+                    {t(lang, workplaceCopy.tertiaryCta)}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="divide-y divide-hanki-border border-y border-hanki-border lg:col-span-7">
+              {workplaceCopy.pillars.map((pillar, i) => (
+                <div key={pillar.tag.en} className="py-6">
+                  <div className={'font-mono text-[11px] uppercase tracking-wider ' + PILLAR_TONES[i]}>
+                    {t(lang, pillar.tag)}
                   </div>
-                  <h3 className="text-base font-bold tracking-tight text-[#121820]">
-                    {t(lang, step.title)}
+                  <h3 className="mt-2 text-lg font-semibold text-hanki-ink">
+                    {t(lang, pillar.title)}
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#45505E]">
-                    {t(lang, step.body)}
+                  <p className="mt-2 text-sm leading-relaxed text-hanki-sub">
+                    {t(lang, pillar.body)}
                   </p>
-                </article>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Interactive Module Explorer */}
-        <section id="modules" className="border-t border-[#E4DED2] bg-[#F6F3EC] py-16 sm:py-24">
+        <section id="offline" className="border-t border-hanki-border py-20">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-2xl space-y-3 mb-10">
-              <div className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0D5C54]">
-                {t(lang, modulesCopy.eyebrow)}
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#121820] leading-[1.15]">
-                {t(lang, modulesCopy.title)}
-              </h2>
-            </div>
-
-            <div className="rounded-2xl border border-[#DFD8CA] bg-white p-6 sm:p-8 lg:p-10 shadow-[0_14px_40px_-24px_rgba(18,24,32,0.12)]">
-              <ModuleExplorer lang={lang} />
-            </div>
-          </div>
-        </section>
-
-        {/* Dark Editorial Band: Workplace & Architecture */}
-        <section
-          id="workplace"
-          className="bg-[#101720] text-[#F4F1EA] py-16 sm:py-24 border-y border-[#1E2A38]"
-        >
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              <div className="lg:col-span-5 space-y-5">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#3DDEC8]">
-                  <Lock className="h-3.5 w-3.5" />
-                  {t(lang, workplaceCopy.eyebrow)}
-                </div>
-                <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#F4F1EA] leading-[1.14]">
-                  {t(lang, workplaceCopy.title)}
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <div className="font-mono text-xs text-hanki-sun">04</div>
+                <h2 className="mt-2 font-display text-3xl font-medium leading-tight tracking-tight text-hanki-ink sm:text-4xl">
+                  {t(lang, offlineCopy.title)}
                 </h2>
-                <p className="text-[15px] leading-relaxed text-[#B6C0CC]">
-                  {t(lang, workplaceCopy.body)}
+                <p className="mt-3 text-sm leading-relaxed text-hanki-sub sm:text-base">
+                  {t(lang, offlineCopy.body)}
                 </p>
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Link
-                    href="/workplace"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#D98A1A] px-4 py-2.5 text-sm font-semibold text-[#121820] transition hover:bg-[#E89B2B]"
-                  >
-                    {t(lang, workplaceCopy.primaryCta)}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <a
-                    href="/connector-example.html"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#2C3B4D] bg-[#16202C] px-4 py-2.5 text-sm font-medium text-[#F4F1EA] transition hover:border-[#3DDEC8]/60"
-                  >
-                    {t(lang, workplaceCopy.secondaryCta)}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-                <div>
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#9FB0C2] underline-offset-4 hover:text-[#3DDEC8] hover:underline"
-                  >
-                    {t(lang, workplaceCopy.tertiaryCta)}
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
               </div>
+              <div className="rounded border border-hanki-border bg-hanki-card px-3.5 py-2 font-mono text-xs text-hanki-lake">
+                npm run offline · connect-src &apos;none&apos;
+              </div>
+            </div>
 
-              <div className="lg:col-span-7 divide-y divide-[#223040] border-y border-[#223040]">
-                {workplaceCopy.pillars.map((pillar) => (
-                  <div key={pillar.tag.en} className="py-6 first:pt-5 last:pb-5 space-y-2">
-                    <div className="font-mono text-[11px] font-semibold tracking-widest text-[#3DDEC8]">
-                      {t(lang, pillar.tag)}
+            <div className="mt-10 overflow-hidden rounded-lg border border-hanki-border bg-hanki-card">
+              <div className="hidden grid-cols-12 border-b border-hanki-border bg-hanki-bg/70 px-5 py-2.5 font-mono text-[11px] uppercase tracking-wider text-hanki-sub sm:grid">
+                <span className="col-span-4">Bundle</span>
+                <span className="col-span-6">Scope</span>
+                <span className="col-span-2 text-right">Network</span>
+              </div>
+              <div className="divide-y divide-hanki-border">
+                {offlineCopy.bundles.map((bundle) => (
+                  <div
+                    key={bundle.file}
+                    className="grid grid-cols-1 items-center gap-1 px-5 py-3.5 sm:grid-cols-12 sm:gap-4"
+                  >
+                    <div className="font-mono text-xs font-medium text-hanki-ink sm:col-span-4 sm:text-sm">
+                      {bundle.file}
                     </div>
-                    <h3 className="text-lg font-semibold text-white tracking-tight">
-                      {t(lang, pillar.title)}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-[#B6C0CC]">
-                      {t(lang, pillar.body)}
-                    </p>
+                    <div className="text-sm text-hanki-sub sm:col-span-6">
+                      {t(lang, bundle.desc)}
+                    </div>
+                    <div className="font-mono text-[11px] text-hanki-lake sm:col-span-2 sm:text-right">
+                      0 requests
+                    </div>
                   </div>
                 ))}
               </div>
@@ -330,206 +306,138 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Offline-first Editions */}
-        <section id="offline" className="bg-white py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-              <div className="lg:col-span-5 space-y-5">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#0D5C54]">
-                  <HardDrive className="h-3.5 w-3.5" />
-                  {t(lang, offlineCopy.eyebrow)}
-                </div>
-                <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#121820] leading-[1.15]">
-                  {t(lang, offlineCopy.title)}
-                </h2>
-                <p className="text-[15px] leading-relaxed text-[#45505E]">
-                  {t(lang, offlineCopy.body)}
-                </p>
-
-                <div className="rounded-xl border border-[#E4DED2] bg-[#FAF8F3] p-4 font-mono text-xs text-[#121820]">
-                  <div className="flex items-center gap-2 text-[#6B7582] mb-1.5">
-                    <Terminal className="h-3.5 w-3.5" />
-                    <span>{lang === 'sw' ? 'Jenga faili zote za nje ya mtandao' : 'Build all self-contained editions'}</span>
-                  </div>
-                  <div className="font-semibold text-[#0D5C54]">$ npm run offline</div>
-                  <div className="mt-1 text-[11px] text-[#6B7582]">
-                    CSP: default-src &apos;none&apos;; connect-src &apos;none&apos;
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                <div className="rounded-2xl border border-[#E4DED2] bg-[#FAF8F3] divide-y divide-[#E7E1D5] overflow-hidden">
-                  {offlineCopy.bundles.map((b) => (
-                    <div
-                      key={b.file}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 px-5 py-3.5 bg-white/80 hover:bg-white transition"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <FileCode2 className="h-4 w-4 text-[#0D5C54] shrink-0" />
-                        <span className="font-mono text-xs font-semibold text-[#121820] truncate">
-                          build/{b.file}
-                        </span>
-                      </div>
-                      <span className="text-xs text-[#45505E] sm:text-right">
-                        {t(lang, b.desc)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+        <section className="border-t border-hanki-border py-16">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:px-8 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <h2 className="font-display text-2xl font-medium tracking-tight text-hanki-ink sm:text-3xl">
+                {t(lang, closingCopy.title)}
+              </h2>
+              <p className="mt-2 text-sm text-hanki-sub">
+                {t(lang, closingCopy.body)}
+              </p>
             </div>
-          </div>
-        </section>
-
-        {/* Closing CTA */}
-        <section className="border-t border-[#E4DED2] bg-[#F6F3EC] py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="rounded-2xl border border-[#D8D0C1] bg-white px-6 py-10 sm:px-12 sm:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="max-w-xl space-y-2.5">
-                <h2 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-[#121820]">
-                  {t(lang, closingCopy.title)}
-                </h2>
-                <p className="text-sm sm:text-base text-[#45505E]">
-                  {t(lang, closingCopy.body)}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  href="/live"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0D5C54] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#094740]"
-                >
-                  {t(lang, closingCopy.primaryCta)}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/academy"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#CFC7B7] bg-[#FAF8F3] px-5 py-3 text-sm font-semibold text-[#121820] transition hover:bg-[#EFEAE0]"
-                >
-                  {t(lang, closingCopy.secondaryCta)}
-                </Link>
-              </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/live"
+                className="inline-flex items-center gap-2 rounded-md bg-hanki-sun px-5 py-2.5 text-sm font-semibold text-hanki-sunInk transition hover:brightness-105"
+              >
+                {t(lang, closingCopy.primaryCta)}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/academy"
+                className="inline-flex items-center gap-2 rounded-md border border-hanki-border bg-hanki-secondary px-5 py-2.5 text-sm font-medium text-hanki-ink transition hover:border-hanki-input"
+              >
+                {t(lang, closingCopy.secondaryCta)}
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[#E4DED2] bg-[#F6F3EC] py-12 text-sm text-[#45505E]">
+      <footer className="border-t border-hanki-border bg-hanki-bg pt-14">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#E2DBD0]">
-            <div className="md:col-span-5 space-y-3">
+          <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
+            <div className="lg:col-span-5">
               <div className="flex items-center gap-2.5">
-                <MuongozoMark />
-                <span className="text-base font-bold tracking-tight text-[#121820]">
-                  Muongozo
-                </span>
+                <MuongozoLogo size={30} />
+                <span className="text-base font-semibold text-hanki-ink">Muongozo</span>
               </div>
-              <p className="text-xs leading-relaxed text-[#5A6573] max-w-sm">
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-hanki-sub">
                 {t(lang, footerCopy.tagline)}
               </p>
-              <div className="pt-1 text-xs font-medium text-[#121820]">
+              <p className="mt-4 text-xs text-hanki-sub">
                 {t(lang, footerCopy.productOf)}{' '}
                 <a
                   href="https://hanki.co.tz"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-0.5 text-[#0D5C54] underline decoration-[#0D5C54]/40 underline-offset-4 hover:decoration-[#0D5C54]"
+                  rel="noreferrer"
+                  className="font-medium text-hanki-sun underline-offset-4 hover:underline"
                 >
                   Hanki Technologies
-                  <ArrowUpRight className="h-3 w-3" />
                 </a>{' '}
                 · {t(lang, footerCopy.location)}
-              </div>
+              </p>
             </div>
 
-            <div className="md:col-span-2 space-y-2.5">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#121820]">
+            <div className="lg:col-span-2">
+              <div className="font-mono text-xs uppercase tracking-wider text-hanki-ink">
                 {t(lang, footerCopy.colProduct)}
               </div>
-              <ul className="space-y-2 text-xs">
+              <ul className="mt-3 space-y-2 text-sm text-hanki-sub">
                 <li>
-                  <Link href="/academy" className="hover:text-[#0D5C54] transition">
+                  <Link href="/live" className="transition hover:text-hanki-ink">
+                    Live Guidance
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/academy" className="transition hover:text-hanki-ink">
                     Academy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/live" className="hover:text-[#0D5C54] transition">
-                    Live Guidance (Hanki Desk)
+                  <Link href="/copilot.html" className="transition hover:text-hanki-ink">
+                    Copilot Demo
                   </Link>
-                </li>
-                <li>
-                  <a href="/copilot.html" className="hover:text-[#0D5C54] transition">
-                    Muongozo Copilot
-                  </a>
-                </li>
-                <li>
-                  <a href="/connector-example.html" className="hover:text-[#0D5C54] transition">
-                    Warehouse Connector
-                  </a>
                 </li>
               </ul>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#121820]">
+            <div className="lg:col-span-3">
+              <div className="font-mono text-xs uppercase tracking-wider text-hanki-ink">
                 {t(lang, footerCopy.colWorkplace)}
               </div>
-              <ul className="space-y-2 text-xs">
+              <ul className="mt-3 space-y-2 text-sm text-hanki-sub">
                 <li>
-                  <Link href="/workplace" className="hover:text-[#0D5C54] transition">
-                    Workplace Studio
+                  <Link href="/workplace" className="transition hover:text-hanki-ink">
+                    Workplace &amp; Studio
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="hover:text-[#0D5C54] transition">
+                  <Link href="/connector-example.html" className="transition hover:text-hanki-ink">
+                    Warehouse Connector
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/dashboard" className="transition hover:text-hanki-ink">
                     Operator Dashboard
                   </Link>
                 </li>
-                <li>
-                  <Link href="/dashboard/studio" className="hover:text-[#0D5C54] transition">
-                    Lesson Studio
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard/enterprise" className="hover:text-[#0D5C54] transition">
-                    Organizations & Connectors
-                  </Link>
-                </li>
               </ul>
             </div>
 
-            <div className="md:col-span-2 space-y-2.5">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#121820]">
+            <div className="lg:col-span-2">
+              <div className="font-mono text-xs uppercase tracking-wider text-hanki-ink">
                 {t(lang, footerCopy.colCompany)}
               </div>
-              <ul className="space-y-2 text-xs">
+              <ul className="mt-3 space-y-2 text-sm text-hanki-sub">
                 <li>
                   <a
                     href="https://hanki.co.tz"
                     target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-[#0D5C54] transition"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 transition hover:text-hanki-ink"
                   >
                     hanki.co.tz
-                    <ArrowUpRight className="h-3 w-3" />
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#6B7582]">
-            <div>© 2026 Hanki Technologies. All rights reserved.</div>
-            <button
-              type="button"
-              onClick={() => setLang((l) => (l === 'en' ? 'sw' : 'en'))}
-              className="inline-flex items-center gap-1.5 font-medium text-[#45505E] hover:text-[#0D5C54] transition"
-            >
-              <Globe className="h-3.5 w-3.5" />
-              {lang === 'en' ? 'Badili kwenda Kiswahili' : 'Switch to English'}
-            </button>
+          <div
+            aria-hidden="true"
+            className="select-none overflow-hidden pb-4 text-center font-display text-[clamp(3.2rem,12vw,9.5rem)] font-medium leading-none tracking-[0.08em] text-hanki-border/35"
+          >
+            MUONGOZO
           </div>
+        </div>
+
+        <div className="h-1.5 w-full hanki-weave" aria-hidden="true" />
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 text-xs text-hanki-sub sm:px-8">
+          <span>© 2026 Hanki Technologies</span>
+          <span>Built in Tanzania</span>
         </div>
       </footer>
     </div>

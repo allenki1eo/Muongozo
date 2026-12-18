@@ -4,6 +4,9 @@
 
 :root {
   --brand: #6366f1;
+  --sun: #f5b301;
+  --lake: #3ddec8;
+  --hib: #ff5d7a;
 }
 
 html {
@@ -14,4 +17,18 @@ html {
   outline: 3px solid #5533d3 !important;
   outline-offset: 4px;
   scroll-margin: 9rem;
+}
+
+.hanki-weave {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #f5b301 0px,
+    #f5b301 5px,
+    #090d1c 5px,
+    #090d1c 10px,
+    #2a3148 10px,
+    #2a3148 12px,
+    #090d1c 12px,
+    #090d1c 16px
+  );
 }

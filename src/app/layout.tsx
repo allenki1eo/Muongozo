@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, JetBrains_Mono, Outfit } from 'next/font/google';
 import './globals.css';
 
-const sans = Plus_Jakarta_Sans({
+const sans = Outfit({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 });
 
-const serif = Newsreader({
+const display = Fraunces({
   subsets: ['latin'],
-  variable: '--font-serif',
+  style: ['normal', 'italic'],
+  variable: '--font-display',
   display: 'swap',
 });
 
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={[sans.variable, serif.variable, mono.variable].join(' ')}>
+    <html lang="en" className={[sans.variable, display.variable, mono.variable].join(' ')}>
       <body>{children}</body>
     </html>
   );
