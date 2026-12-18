@@ -1,4 +1,6 @@
 'use client';
+import Brain from '../brain/Brain';
+import { BookOpen } from 'lucide-react';
 import Learner from './Learner';
 import { useState, useEffect, useRef, type FormEvent, type ReactNode, type CSSProperties } from 'react';
 import {
@@ -111,6 +113,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const tabs = [
   ['Overview', ChartNoAxesCombined],
   ['Connectors', Plug],
+  ['Knowledge', BookOpen],
   ['People', Users],
   ['Support', LifeBuoy],
 ] as const;
@@ -333,20 +336,32 @@ export default function Console({ operator = false }: { operator?: boolean }) {
               <>
                 {tab === 'Overview' && <Overview state={state} />}
                 {tab === 'Connectors' && <Connectors state={state} send={send} />}
+                {tab === 'Knowledge' && <Brain key={state.user.id} state={state} send={send} />}
                 {tab === 'People' && admin && <People state={state} send={send} />}
                 {tab === 'Support' && (
                   <Section title={staff ? 'Support queue' : 'My help requests'}>
                     <p>
-                      Choose “Request trainer help” inside the connected app. Only the lesson, account
-                      label and step are shared with your support team.
+                      Guide requests show the lesson, account and step. Knowledge requests include the
+                      question only when the learner chooses to share it.
                     </p>
                     {!state.tickets.length && <p>No requests yet.</p>}
                     {[...state.tickets].reverse().map((t) => (
                       <div className="en-list" key={t.id}>
                         <div>
                           <b>
-                            {t.name} · Step {t.step + 1}
+                            {t.name}
+                            {!t.knowledge && ' · Step ' + (t.step + 1)}
                           </b>
+                          {t.knowledge && (
+                            <p>
+                              {t.question || 'The learner requested help without sharing a question.'}
+                            </p>
+                          )}
+                          {t.reply && (
+                            <p>
+                              <b>Trainer reply</b> {t.reply}
+                            </p>
+                          )}
                           <small>
                             {state.members.find((m) => m.id === t.member)?.label} ·{' '}
                             {new Date(t.created).toLocaleString()}
@@ -354,6 +369,14 @@ export default function Console({ operator = false }: { operator?: boolean }) {
                         </div>
                         {t.resolved ? (
                           <span className="en-pill">Resolved</span>
+                        ) : staff && t.knowledge ? (
+                          <form onSubmit={(e) => send({ ...values(e), action: 'resolve', id: t.id })}>
+                            <label>
+                              Reply to learner
+                              <textarea name="reply" maxLength={480} required />
+                            </label>
+                            <button type="submit">Reply and resolve</button>
+                          </form>
                         ) : staff ? (
                           <button onClick={() => send({ action: 'resolve', id: t.id })}>
                             Mark resolved

@@ -1,3 +1,14 @@
+import {
+  media,
+  privateText,
+  search,
+  verifiedText,
+  type Source,
+  type Answer,
+  type Provider,
+  type Question,
+} from '../brain/knowledge';
+import { explain, providers } from '../brain/providers';
 import { suggestedStep } from './teach';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -25,6 +36,8 @@ type Pair = {
 };
 type Attempt = Run & { hash: string; expires: number };
 type Org = {
+  sources?: Source[];
+  provider?: Provider;
   id: string;
   brand: Brand;
   members: Account[];
@@ -183,6 +196,9 @@ function project(org: Org, user: Account): Workspace {
       hints,
     }));
   return {
+    sources: staff ? (org.sources ?? []) : undefined,
+    provider: org.provider ?? 'local',
+    providers: user.role === 'admin' ? providers() : undefined,
     aiEnabled: staff && !!process.env.ANTHROPIC_API_KEY && !!process.env.MUONGOZO_TEACH_MODEL,
     brand: org.brand,
     user: publicMember(user),
@@ -340,6 +356,16 @@ export function workplace(data: Input, cookie?: string) {
     }
     case 'pair': {
       check(app?.enabled && app.live, 'Connector unavailable.', 404);
+      if (data.source !== undefined) {
+        const cited = org.sources?.find(
+          (s) => s.id === data.source && s.approved && s.revision === data.sourceRevision,
+        );
+        check(
+          cited?.guide === app.id && cited.version === app.version,
+          'The source or guide changed. Ask again.',
+          409,
+        );
+      }
       secret = randomBytes(16).toString('base64url');
       org.pairs = org.pairs.filter(
         (p) => p.expires > now && !(p.member === user.id && p.app === app.id && !p.teach),
@@ -347,10 +373,117 @@ export function workplace(data: Input, cookie?: string) {
       org.pairs.push({ hash: hash(secret), member: user.id, app: app.id, expires: now + 5 * 60000 });
       break;
     }
+    case 'addSource': {
+      check(staff, deny, 403);
+      const sources = (org.sources ??= []);
+      check(sources.length < 30, 'Remove a source before adding another.');
+      const title = field(data.title, 100);
+      check(
+        !sources.some(
+          (s) => s.title.toLowerCase() === title.toLowerCase() && s.language === data.language,
+        ),
+        'That title already exists in this language.',
+      );
+      check(data.language === 'sw' || data.language === 'en');
+      const medium = field(data.medium);
+      check(media.includes(medium));
+      const content = data.content;
+      check(
+        typeof content === 'string' &&
+          content.trim().length >= 15 &&
+          content.length <= 30000 &&
+          !/[\x00-\x08\x0b\x0e-\x1f]/.test(content),
+        'Use 15–30,000 characters of plain text.',
+      );
+      const linked = org.apps.find((a) => a.id === data.guide && a.enabled && a.live);
+      check(
+        !data.guide || (linked && linked.version === data.version),
+        'The selected guide changed. Refresh first.',
+        409,
+      );
+      sources.push({
+        title,
+        medium,
+        language: data.language,
+        content: content.replace(/\r\n?/g, '\n'),
+        id: randomUUID(),
+        author: user.id,
+        revision: 1,
+        approved: false,
+        guide: linked?.id,
+        version: linked?.version,
+      });
+      break;
+    }
+    case 'approveSource':
+    case 'withdrawSource':
+    case 'removeSource': {
+      check(admin, deny, 403);
+      const s = org.sources?.find((d) => d.id === data.id);
+      check(s, 'Source not found.', 404);
+      check(s.revision === data.revision, 'Source changed. Refresh first.', 409);
+      if (data.action === 'removeSource') {
+        check(!s.approved, 'Withdraw the source first.');
+        org.sources = org.sources!.filter((d) => d.id !== s.id);
+      } else {
+        const approve = data.action === 'approveSource';
+        check(
+          approve !== s.approved && (!approve || data.reviewed === true),
+          'Review the source first.',
+        );
+        if (approve && s.guide)
+          check(
+            org.apps.some((a) => a.id === s.guide && a.enabled && a.version === s.version),
+            'Linked guide changed. Create a new draft.',
+            409,
+          );
+        s.approved = approve;
+        s.reviewer = user.id;
+        s.reviewed = now;
+        s.revision++;
+      }
+      break;
+    }
+    case 'brainProvider': {
+      check(admin, deny, 403);
+      const provider = providers().find((p) => p === data.provider);
+      check(
+        provider && (provider === 'local' || data.confirmed === true),
+        'Select an available provider and confirm processing.',
+      );
+      org.provider = provider;
+      break;
+    }
+    case 'knowledgeHelp': {
+      const question = data.question ? field(data.question, 260) : undefined;
+      check(!question || !privateText(question), 'Remove private details before asking for help.');
+      check(
+        !org.tickets.some((t) => t.knowledge && t.member === user.id && !t.resolved),
+        'You already have an open knowledge request.',
+        409,
+      );
+      org.tickets.push({
+        id: randomUUID(),
+        run: 'knowledge',
+        knowledge: true,
+        member: user.id,
+        question,
+        name: 'Knowledge help',
+        step: 0,
+        created: now,
+        resolved: null,
+      });
+      break;
+    }
     case 'resolve': {
       check(staff, deny, 403);
       const ticket = org.tickets.find((t) => t.id === data.id && !t.resolved);
       check(ticket, 'Open ticket not found.', 404);
+      if (ticket.knowledge) {
+        const reply = field(data.reply, 480);
+        check(!privateText(reply), 'Use a reply without personal details or links.');
+        ticket.reply = reply;
+      }
       ticket.resolved = now;
       break;
     }
@@ -507,4 +640,57 @@ export function bridge(data: Input, origin: string) {
   else throw new Rejection('Unknown event.');
   save(orgs);
   return { ok: true };
+}
+// Never use the legacy single-organization knowledge store or a client-supplied tenant ID.
+export async function answerQuestion(data: Input, cookie?: string): Promise<Answer> {
+  const query = field(data.query, 260);
+  check(data.lang === 'sw' || data.lang === 'en');
+  const q: Question = {
+    query,
+    lang: data.lang,
+    ai: data.ai === true,
+    previous: data.previous as Question['previous'],
+  };
+  const read = () => {
+    const digest = hash(cookie);
+    const org = load().find((o) =>
+      o.members.some((m) => m.active && m.session === digest && (m.until ?? 0) > Date.now()),
+    );
+    check(org, 'Sign in again.', 401);
+    const answer = search(org.sources ?? [], q);
+    for (const item of answer.citations) {
+      if (
+        !org.apps.some((a) => a.enabled && a.live && a.id === item.guide && a.version === item.version)
+      ) {
+        delete item.guide;
+        delete item.version;
+      }
+    }
+    return { answer, provider: org.provider ?? 'local', id: org.id };
+  };
+  const before = read();
+  const { answer, provider } = before;
+  if (!q.ai || answer.citations.length !== 1 || provider === 'local') return answer;
+  check(
+    data.provider === provider && providers().includes(provider),
+    'The AI setting changed. Refresh before continuing.',
+    409,
+  );
+  const quote = answer.citations[0].quote;
+  if (privateText(quote)) return { ...answer, fallback: true };
+  let generated: string | undefined;
+  try {
+    generated = verifiedText(await explain(provider, query, quote, q.lang), quote);
+  } catch {
+    /* Preserve the source passage when the provider declines or fails. */
+  }
+  const current = read();
+  check(
+    current.id === before.id &&
+      current.provider === provider &&
+      JSON.stringify(current.answer) === JSON.stringify(answer),
+    'Sources changed. Ask again.',
+    409,
+  );
+  return generated ? { ...answer, generated } : { ...answer, fallback: true };
 }

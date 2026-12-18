@@ -43,3 +43,5 @@ await bundle('Live', 'live/Live', ['live']);
 const learner = await bundle('Player', 'studio/Player', ['live', 'studio']);
 await bundle('Studio', 'studio/Studio', ['live', 'studio'], learner);
 await import('./connector.mjs');
+const warehouse = await readFile('build/Muongozo-Connector.html', 'utf8');
+await bundle('Brain', 'brain/Demo', ['brain'], warehouse);
