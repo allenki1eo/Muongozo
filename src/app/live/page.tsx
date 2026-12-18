@@ -4,5 +4,5 @@ import Live from '../../live/Live';
 import '../../live/live.css';
 
 export default function LivePage() {
-  return <Live academyLink={<Link href="/"><ArrowLeft/> Academy</Link>} />;
+  return <Live academyLink={<Link href="/academy"><ArrowLeft/> Academy</Link>} />;
 }
