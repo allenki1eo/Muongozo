@@ -10,6 +10,28 @@ Extract the starter kit and open **inventory.html** in a full browser. Select **
 
 In the repository, run `npm run offline` to assemble the same starter folder under `build/connector-kit`.
 
+## Teach a task by demonstration
+
+**Try it offline.** Open **connector-example.html** in the extracted kit or the standalone warehouse file. Choose **Teach Muongozo → Anza kurekodi → Deliveries → View record → Hakiki → Hariri**. Change the Kiswahili instruction or reason, then select **Jaribu kama mwanafunzi**. Ask **Kwa nini?** and try **Nibonyeze wapi?**. The guide waits for you to act. This preview stays in the open page. Reloading discards edits. If you adapt the practice setup, implement `resetPractice(firstScreen)` to return your sample workspace to the recording's starting point.
+
+**Use Workplace.** The host must first install the Phase 6 connector and mark a safe workflow as described below. A trainer can then create new guides for the marked controls without writing code.
+
+1. Register the connector. In Workplace select **Connectors → Get training code** as a trainer or administrator. Teaching is available before the first publication. Each code lasts five minutes. The training session lasts up to 30 minutes. Use one editor at a time.
+2. Open the approved staging app on its starting screen. Enter the training code in the panel and choose **Connect → Start recording** in English. Demonstrate the task normally. Each confirmed screen change adds a step. Press Escape to interrupt. Undo requires manually returning to the previous screen. Cancel discards the current demonstration. It cannot undo an action in the host.
+3. Select **Review → Send to Workplace**, then **Refresh** in Workplace. This sends the ordered screen, control and destination IDs, plus the mismatch details described above. Use static names like `list`, never identifiers containing customer, employee, account or transaction information. A submitted recording stays separate from the draft and live lesson. Changing the draft during recording invalidates the training session.
+4. Check the route and select **Review in editor**. Replace generic suggestions with the exact visible label and a reason in both languages. Save the draft. **Discard recording** keeps the saved draft. Only an administrator can publish. Verify every step and the final screen against sample data before enabling the lesson.
+5. Reload the approved app at the first screen and use a fresh learner pairing code. Ask **Why?** or **Where do I click?**. The panel matches a small set of phrases on the device and uses the reviewed step text. It does not send the question. An explanation may send a hint event. Teaching sessions do not count as learner attempts.
+
+### Optional AI suggestions
+
+Local suggestions are always available. To enable the separate staff request, configure both `ANTHROPIC_API_KEY` and `MUONGOZO_TEACH_MODEL` on the server and restart it. Authorize external processing with the app owner first. **Suggest bilingual text with AI** sends only the recorded route IDs with a fixed instruction to Anthropic. Provider charges may apply. The model can suggest instructions and reasons only. It cannot change the recorded controls or publish anything. If the service fails, use the original local proposal. Check both languages for misleading instructions and missing context.
+
+### When the host changes
+
+Set `data-mz-next` to the expected destination on a marked button. During replay, a missing, ambiguous or unusable target or a conflicting declared destination pauses the guide. After 650 ms on the expected, non-private screen, a persistent mismatch ends the connected attempt and sends the step index, reason and optional replacement ID. Mark a replacement with `data-mz-replaces="old-id"` only after reviewing its meaning. A trainer sees the first warning for that step after refreshing Workplace. No automatic remapping occurs. Pause the guide, verify the host, update the draft and republish to clear the warning. Other learners can still start the published guide until it is paused.
+
+These checks use marked IDs and control state. Changes to wording, business meaning or layout can require manual review even if the same button still exists. New pages, full reloads, native apps and steps involving private data remain outside this pilot.
+
 ## Pick the right integration
 
 | Your system | First step |
@@ -74,7 +96,7 @@ Host the scripts on your site. Keep the slot outside the monitored workspace. Th
 <script defer src="/muongozo-setup.js"></script>
 <aside id="guide"></aside>
 <main id="workspace" data-mz-app="inventory-v1" data-mz-screen="home">
-  <button type="button" data-mz-control="open">View stock</button>
+  <button type="button" data-mz-control="open" data-mz-next="done">View stock</button>
 </main>
 ```
 
@@ -95,7 +117,7 @@ For React or Next.js, load only the SDK and use the exact mount call from **Inst
 
 Administrators register hosts, publish or pause guides, manage branding and issue, rotate or disable keys. Trainers edit drafts, review session figures and resolve requests. Learners see their own attempts and tickets plus enabled guides. Unpublished edits stay separate. Publishing or pausing invalidates existing codes and server-side guide sessions. The SDK sees a revocation on the next server request. Already displayed guidance may remain visible until then.
 
-Member sessions last up to eight hours. A pairing code is single-use, tied to an account and connector, and valid for five minutes. A new code for the same account and connector replaces the old one. After pairing, the SDK uses a separate in-memory token for up to 30 minutes. It sends only connector and workflow identifiers, credentials for that guide, event types, step numbers, control and destination IDs. The SDK does not read host field values, scrape page text or upload screenshots. The host page and its scripts are trusted with the guide. Use reviewed sites only.
+Member sessions last up to eight hours. A pairing code is single-use, tied to an account and connector, and valid for five minutes. A new code of the same kind for the same account and connector replaces the old one. After pairing, the SDK uses a separate in-memory token for up to 30 minutes. It sends only connector and workflow identifiers, credentials for that guide, event types, step numbers, control and destination IDs, plus the mismatch details described above. The SDK does not read host field values, scrape page text or upload screenshots. The host page and its scripts are trusted with the guide. Use reviewed sites only.
 
 **Overview** counts connected sessions including retries and staff trials. A completion means the connector reported the expected transitions. This is training telemetry, not independently verified proof of a business transaction or competence. At each step, the help bar counts sessions with a request divided by sessions that reached the step. A session contributes at most once per step to the hint and help counts.
 
