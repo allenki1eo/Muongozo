@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Save, Check } from 'lucide-react';
+import { Loader2, Save, Check, Building2, Bot, Palette, Zap } from 'lucide-react';
 
 interface OrgSettings {
   name: string;
@@ -41,22 +41,26 @@ export default function SettingsPage() {
 
   if (!settings) {
     return (
-      <div className="flex items-center justify-center py-20 text-gray-400">
+      <div className="flex items-center justify-center py-20 text-[#565068] text-sm">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading…
       </div>
     );
   }
 
   return (
-    <div className="p-8 max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-1">Settings</h1>
-      <p className="text-sm text-gray-500 mb-8">Configure your AI guide&apos;s identity and behaviour.</p>
+    <div className="dash-page">
+      <div className="max-w-3xl">
+      <header className="mb-7">
+        <span className="dash-eyebrow">Operator · Settings</span>
+        <h1 className="dash-title">Settings</h1>
+        <p className="dash-sub">Configure your AI guide&apos;s identity and behaviour.</p>
+      </header>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Organisation */}
-        <section className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="font-semibold text-gray-900 mb-4">Organisation</h2>
-          <div className="space-y-4">
+        <section className="dash-card overflow-hidden">
+          <div className="dash-card-head"><h2 className="dash-card-title"><Building2 className="w-4 h-4" strokeWidth={1.8} />Organisation</h2><span className="dash-card-meta">01</span></div>
+          <div className="space-y-4 p-5 md:p-6">
             <Field label="Organisation Name">
               <input
                 value={settings.name}
@@ -68,9 +72,9 @@ export default function SettingsPage() {
         </section>
 
         {/* Assistant */}
-        <section className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="font-semibold text-gray-900 mb-4">AI Assistant</h2>
-          <div className="space-y-4">
+        <section className="dash-card overflow-hidden">
+          <div className="dash-card-head"><h2 className="dash-card-title"><Bot className="w-4 h-4" strokeWidth={1.8} />AI Assistant</h2><span className="dash-card-meta">02</span></div>
+          <div className="space-y-4 p-5 md:p-6">
             <Field label="Assistant Name" hint="This is what users see in the widget header.">
               <input
                 value={settings.assistantName}
@@ -97,21 +101,21 @@ export default function SettingsPage() {
         </section>
 
         {/* Appearance */}
-        <section className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="font-semibold text-gray-900 mb-4">Appearance</h2>
-          <div className="grid grid-cols-2 gap-4">
+        <section className="dash-card overflow-hidden">
+          <div className="dash-card-head"><h2 className="dash-card-title"><Palette className="w-4 h-4" strokeWidth={1.8} />Appearance</h2><span className="dash-card-meta">03</span></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 md:p-6">
             <Field label="Brand Colour">
               <div className="flex gap-2 items-center">
                 <input
                   type="color"
                   value={settings.primaryColor}
                   onChange={(e) => setSettings({ ...settings, primaryColor: e.target.value })}
-                  className="w-10 h-9 rounded cursor-pointer border border-gray-200"
+                  className="h-10 w-12 flex-shrink-0 rounded-[10px] cursor-pointer border border-[rgba(15,23,42,0.16)] bg-white p-1"
                 />
                 <input
                   value={settings.primaryColor}
                   onChange={(e) => setSettings({ ...settings, primaryColor: e.target.value })}
-                  className={`${inputCls} font-mono`}
+                  className="dash-input font-mono"
                 />
               </div>
             </Field>
@@ -121,7 +125,7 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setSettings({ ...settings, widgetPosition: e.target.value as OrgSettings['widgetPosition'] })
                 }
-                className={`${inputCls} bg-white`}
+                className="dash-input"
               >
                 <option value="bottom-right">Bottom Right</option>
                 <option value="bottom-left">Bottom Left</option>
@@ -131,12 +135,13 @@ export default function SettingsPage() {
         </section>
 
         {/* Smart Triggers */}
-        <section className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="font-semibold text-gray-900 mb-1">Smart Triggers</h2>
-          <p className="text-xs text-gray-500 mb-4">
+        <section className="dash-card overflow-hidden">
+          <div className="dash-card-head"><h2 className="dash-card-title"><Zap className="w-4 h-4" strokeWidth={1.8} />Smart Triggers</h2><span className="dash-card-meta">04</span></div>
+          <div className="p-5 md:p-6">
+          <p className="text-[13px] text-[#565068] mb-4">
             Proactively offer help when the widget detects user friction.
           </p>
-          <div className="space-y-3">
+          <div className="space-y-1">
             <Toggle
               label="Idle detection"
               hint={`Offer help after ${settings.smartTriggers.inactivityDelay}s of inactivity`}
@@ -163,7 +168,7 @@ export default function SettingsPage() {
             />
             {settings.smartTriggers.inactivity && (
               <div className="pl-6 pt-1">
-                <label className="block text-xs text-gray-500 mb-1">
+                <label className="block text-xs font-medium text-[#565068] mb-1">
                   Inactivity delay (seconds)
                 </label>
                 <input
@@ -180,17 +185,18 @@ export default function SettingsPage() {
                       },
                     })
                   }
-                  className={`${inputCls} w-24`}
+                  className="dash-input w-24 font-mono tabular-nums"
                 />
               </div>
             )}
+          </div>
           </div>
         </section>
 
         <button
           type="submit"
           disabled={saving}
-          className="flex items-center gap-2 bg-brand-500 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-brand-600 disabled:opacity-50 transition-colors"
+          className="btn pill-sun btn-lg"
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -202,6 +208,7 @@ export default function SettingsPage() {
           {saved ? 'Saved!' : saving ? 'Saving…' : 'Save Settings'}
         </button>
       </form>
+      </div>
     </div>
   );
 }
@@ -209,8 +216,8 @@ export default function SettingsPage() {
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-      {hint && <p className="text-xs text-gray-400 mb-1.5">{hint}</p>}
+      <label className="dash-label">{label}</label>
+      {hint && <p className="dash-hint">{hint}</p>}
       {children}
     </div>
   );
@@ -228,23 +235,17 @@ function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-start gap-3 cursor-pointer">
-      <div className="relative mt-0.5">
-        <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <div
-          className={`w-9 h-5 rounded-full transition-colors ${checked ? 'bg-brand-500' : 'bg-gray-200'}`}
-        />
-        <div
-          className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-4' : 'translate-x-0.5'}`}
-        />
+    <label className="flex items-start gap-3 cursor-pointer rounded-xl px-3 py-2.5 -mx-3 transition-colors hover:bg-[#f6f6f8]">
+      <div className="mt-0.5">
+        <input type="checkbox" role="switch" className="sr-only dash-toggle-input" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <div className="dash-toggle" data-on={checked} aria-hidden="true" />
       </div>
       <div>
-        <div className="text-sm font-medium text-gray-900">{label}</div>
-        <div className="text-xs text-gray-400">{hint}</div>
+        <div className="text-sm font-medium text-[#090d1c]">{label}</div>
+        <div className="text-xs text-[#565068] mt-0.5">{hint}</div>
       </div>
     </label>
   );
 }
 
-const inputCls =
-  'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500';
+const inputCls = 'dash-input';

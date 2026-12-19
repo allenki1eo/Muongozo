@@ -2,7 +2,7 @@
 
 import { Guide, nextTarget } from './Guide';
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, BookOpen, FileText, HelpCircle, Loader2 } from 'lucide-react';
+import { Plus, X, Trash2, BookOpen, FileText, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 
 interface DocSummary {
   id: string;
@@ -19,10 +19,10 @@ const typeIcons: Record<string, React.ReactNode> = {
   faq: <HelpCircle className="w-4 h-4" />,
 };
 
-const typeColors: Record<string, string> = {
-  text: 'bg-blue-50 text-blue-600',
-  url: 'bg-purple-50 text-purple-600',
-  faq: 'bg-amber-50 text-amber-600',
+const typeLabels: Record<string, string> = {
+  text: 'text',
+  url: 'url',
+  faq: 'faq',
 };
 
 export default function KnowledgePage() {
@@ -95,15 +95,19 @@ export default function KnowledgePage() {
   }
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="dash-page">
       {guiding ? <Guide target={target} stop={() => setGuiding(false)} /> :
-        <button className="mb-4 min-h-11 rounded-lg bg-indigo-100 px-4 text-sm font-semibold text-indigo-900"
-          onClick={() => { setSaved(false); setGuiding(true); }}>Niongoze · Guide me</button>}
-      {error && <p role="alert" className="text-red-700 mb-4">{error}</p>}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Knowledge Base</h1>
-          <p className="text-sm text-gray-500 mt-1">
+        <button className="btn pill-lake-soft btn-md mb-5"
+          onClick={() => { setSaved(false); setGuiding(true); }}>
+          <Sparkles className="w-3.5 h-3.5" />
+          Niongoze · Guide me
+        </button>}
+      {error && <p role="alert" className="dash-alert mb-5">{error}</p>}
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div className="min-w-0">
+          <span className="dash-eyebrow">Operator · Knowledge</span>
+          <h1 className="dash-title">Knowledge Base</h1>
+          <p className="dash-sub">
             Add your docs, FAQs, and guides. The AI uses these to answer user questions accurately.
           </p>
         </div>
@@ -111,9 +115,9 @@ export default function KnowledgePage() {
           {...cue('open')}
           disabled={saving}
           onClick={() => { setSaved(false); setShowForm(!showForm); }}
-          className="flex items-center gap-2 bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-600 transition-colors"
+          className={`btn btn-md ${showForm ? 'pill-silver' : 'pill-sun'}`}
         >
-          <Plus className="w-4 h-4" />
+          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? 'Close form' : 'Add Document'}
         </button>
       </div>
@@ -122,28 +126,35 @@ export default function KnowledgePage() {
       {showForm && (
         <form
           onSubmit={handleAdd}
-          className="bg-white rounded-xl border border-brand-100 p-6 mb-6 shadow-sm"
+          className="dash-card mb-6 overflow-hidden"
         >
-          <h2 className="font-semibold text-gray-900 mb-4">New Document</h2>
+          <div className="dash-card-head">
+            <h2 className="dash-card-title">
+              <FileText className="w-4 h-4" strokeWidth={1.8} />
+              New Document
+            </h2>
+            <span className="dash-card-meta">Stored on the server</span>
+          </div>
+          <div className="p-5 md:p-6">
           <div className="grid grid-cols-1 gap-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                <label className="dash-label">Title</label>
                 <input
                   {...cue('title')} aria-label="Title" disabled={saving}
                   required
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                   placeholder="e.g. How to reset your password"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="dash-input"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
+                <label className="dash-label">Type</label>
                 <select aria-label="Type" disabled={saving}
                   value={form.type}
                   onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as 'text' | 'faq' }))}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white"
+                  className="dash-input"
                 >
                   <option value="text">Documentation</option>
                   <option value="faq">FAQ</option>
@@ -151,7 +162,7 @@ export default function KnowledgePage() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
+              <label className="dash-label">Content</label>
               <textarea
                 {...cue('content')} aria-label="Content" disabled={saving}
                 required
@@ -159,16 +170,16 @@ export default function KnowledgePage() {
                 onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
                 placeholder="Paste your documentation content here..."
                 rows={8}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono resize-y"
+                className="dash-input font-mono text-[13px] resize-y"
               />
             </div>
           </div>
-          <div className="flex gap-3 mt-4">
+          <div className="flex flex-wrap gap-2.5 mt-5">
             <button
               {...cue('save')}
               type="submit"
               disabled={saving || !form.title.trim() || !form.content.trim()}
-              className="flex items-center gap-2 bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-600 disabled:opacity-50"
+              className="btn pill-sun btn-md"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {saving ? 'Saving…' : 'Save Document'}
@@ -176,57 +187,68 @@ export default function KnowledgePage() {
             <button
               type="button"
               disabled={saving} onClick={() => setShowForm(false)}
-              className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2"
+              className="btn pill-silver btn-md"
             >
               Cancel
             </button>
+          </div>
           </div>
         </form>
       )}
 
       {/* Doc list */}
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-gray-400">
+        <div className="flex items-center justify-center py-20 text-[#565068] text-sm">
           <Loader2 className="w-5 h-5 animate-spin mr-2" />
           Loading…
         </div>
       ) : docs.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
-          <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">No documents yet</p>
-          <p className="text-sm mt-1">Add your first document to power the AI guide.</p>
+        <div className="dash-card dash-empty py-16">
+          <span className="dash-empty-icon">
+            <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.8} />
+          </span>
+          <p className="font-semibold text-[#090d1c]">No documents yet</p>
+          <p className="text-sm">Add your first document to power the AI guide.</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="dash-card overflow-hidden">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title">
+              <BookOpen className="w-4 h-4" strokeWidth={1.8} />
+              Documents
+            </h2>
+            <span className="dash-card-meta">{docs.length} doc{docs.length !== 1 ? 's' : ''}</span>
+          </div>
+          <div className="divide-y divide-[rgba(15,23,42,0.07)]">
           {docs.map((doc) => (
             <div
               key={doc.id}
-              className="bg-white rounded-xl border border-gray-100 px-5 py-4 flex items-center gap-4"
+              className="px-4 md:px-5 py-3.5 flex items-center gap-3 md:gap-4"
             >
-              <div
-                className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${typeColors[doc.type] || 'bg-gray-100 text-gray-500'}`}
-              >
+              <div className="dash-icon-tile">
                 {typeIcons[doc.type] || <FileText className="w-4 h-4" />}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-gray-900 truncate">{doc.title}</div>
-                <div className="text-xs text-gray-400 mt-0.5">
+                <div className="font-medium text-[#090d1c] truncate">{doc.title}</div>
+                <div className="font-mono text-[11px] tabular-nums text-[#7a7690] mt-0.5">
                   {doc.chunkCount} chunk{doc.chunkCount !== 1 ? 's' : ''} ·{' '}
                   {new Date(doc.createdAt).toLocaleDateString()}
                 </div>
               </div>
-              <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[doc.type] || 'bg-gray-100 text-gray-500'}`}>
-                {doc.type}
+              <span className={`dash-chip hidden sm:inline-flex ${doc.type === 'faq' ? 'dash-chip-faq' : ''}`}>
+                {typeLabels[doc.type] || doc.type}
               </span>
               <button
                 onClick={() => handleDelete(doc.id)}
-                className="text-gray-300 hover:text-red-500 transition-colors flex-shrink-0"
+                className="dash-icon-btn"
                 title="Delete"
+                aria-label={`Delete ${doc.title}`}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
+          </div>
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { ensureDefaultOrg, getAnalytics } from '@/lib/store';
-import { MessageSquare, MousePointer2, Zap, TrendingUp } from 'lucide-react';
+import { MessageSquare, MousePointer2, Zap, TrendingUp, MapPin } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +30,8 @@ export default function AnalyticsPage() {
       dailyMap[d] = (dailyMap[d] || 0) + 1;
     }
   }
-  const maxCount = Math.max(...days.map((d) => dailyMap[d] || 0), 1);
+  const peak = Math.max(...days.map((d) => dailyMap[d] || 0), 0);
+  const maxCount = Math.max(peak, 1);
 
   // Page distribution
   const pageCounts: Record<string, number> = {};
@@ -57,124 +58,159 @@ export default function AnalyticsPage() {
   };
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-1">Analytics</h1>
-      <p className="text-sm text-gray-500 mb-8">Last 14 days · {org.name}</p>
+    <div className="dash-page">
+      <header className="mb-7">
+        <span className="dash-eyebrow">Operator · Analytics</span>
+        <h1 className="dash-title">Analytics</h1>
+        <p className="dash-sub">
+          Last 14 days · <span className="font-medium text-[#090d1c]">{org.name}</span>
+        </p>
+      </header>
 
       {/* Stats row */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-5 md:mb-6">
         {[
-          { label: 'Total Messages', value: totalMessages, icon: MessageSquare, color: 'text-blue-600 bg-blue-50' },
-          { label: 'Widget Opens', value: widgetOpens, icon: MousePointer2, color: 'text-purple-600 bg-purple-50' },
-          { label: 'Smart Triggers Fired', value: triggers.length, icon: Zap, color: 'text-amber-600 bg-amber-50' },
-        ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white rounded-xl p-5 border border-gray-100">
-            <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${color}`}>
-              <Icon className="w-[18px] h-[18px]" />
+          { label: 'Total messages', value: totalMessages, icon: MessageSquare },
+          { label: 'Widget opens', value: widgetOpens, icon: MousePointer2 },
+          { label: 'Smart triggers fired', value: triggers.length, icon: Zap },
+        ].map(({ label, value, icon: Icon }) => (
+          <div key={label} className="dash-card dash-stat">
+            <div className="dash-stat-label">
+              <span>{label}</span>
+              <Icon className="w-4 h-4" strokeWidth={1.8} />
             </div>
-            <div className="text-3xl font-bold text-gray-900">{value}</div>
-            <div className="text-xs text-gray-500 mt-0.5">{label}</div>
+            <div className="dash-stat-value">{value}</div>
+            <div className="dash-stat-foot">Last 14 days</div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
         {/* Daily chart */}
-        <div className="bg-white rounded-xl p-6 border border-gray-100">
-          <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-4 h-4 text-brand-500" />
-            <h2 className="font-semibold text-gray-900">Daily Messages — 14 days</h2>
+        <section className="dash-card overflow-hidden">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title">
+              <TrendingUp className="w-4 h-4" strokeWidth={1.8} />
+              Daily Messages — 14 days
+            </h2>
+            <span className="dash-card-meta">Peak {peak}</span>
           </div>
-          {totalMessages === 0 ? (
-            <div className="h-28 flex items-center justify-center text-gray-400 text-sm">
-              No data yet — embed the widget to start seeing activity
-            </div>
-          ) : (
-            <div className="flex items-end gap-1 h-28">
-              {days.map((d) => {
-                const count = dailyMap[d] || 0;
-                const pct = (count / maxCount) * 100;
-                return (
-                  <div key={d} className="flex-1 flex flex-col items-center gap-1">
-                    <div
-                      className="w-full rounded-t bg-brand-500 opacity-75"
-                      style={{ height: `${Math.max(pct, 3)}%`, minHeight: '3px' }}
-                      title={`${count}`}
-                    />
-                    <span className="text-[9px] text-gray-300">
-                      {new Date(d + 'T00:00:00').getDate()}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Smart trigger breakdown */}
-        <div className="bg-white rounded-xl p-6 border border-gray-100">
-          <div className="flex items-center gap-2 mb-4">
-            <Zap className="w-4 h-4 text-amber-500" />
-            <h2 className="font-semibold text-gray-900">Smart Trigger Breakdown</h2>
-          </div>
-          {Object.keys(triggerBreakdown).length === 0 ? (
-            <div className="py-8 text-center text-gray-400 text-sm">
-              No triggers fired yet
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {Object.entries(triggerBreakdown)
-                .sort((a, b) => b[1] - a[1])
-                .map(([key, count]) => {
-                  const pct = Math.round((count / triggers.length) * 100);
-                  return (
-                    <div key={key}>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-700">{triggerLabels[key] || key}</span>
-                        <span className="text-gray-500">{count} ({pct}%)</span>
-                      </div>
-                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div className="p-5 md:p-6">
+            {totalMessages === 0 ? (
+              <div className="dash-empty h-36">
+                <span className="dash-empty-icon">
+                  <TrendingUp className="w-[18px] h-[18px]" strokeWidth={1.8} />
+                </span>
+                No data yet — embed the widget to start seeing activity
+              </div>
+            ) : (
+              <>
+                <div className="dash-chart h-32 px-1">
+                  {days.map((d) => {
+                    const count = dailyMap[d] || 0;
+                    const pct = (count / maxCount) * 100;
+                    const cls = count === 0 ? 'dash-bar-zero' : count === peak ? 'dash-bar-peak' : '';
+                    return (
+                      <div key={d} className="flex-1 h-full flex flex-col items-center justify-end">
                         <div
-                          className="h-full bg-amber-400 rounded-full"
-                          style={{ width: `${pct}%` }}
+                          className={`dash-bar ${cls}`}
+                          style={{ height: `${Math.max(pct, 3)}%`, minHeight: '3px' }}
+                          title={`${count}`}
                         />
                       </div>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-        </div>
+                    );
+                  })}
+                </div>
+                <div className="flex gap-[0.45rem] px-1 mt-2">
+                  {days.map((d) => (
+                    <span key={d} className="dash-axis flex-1 text-center">
+                      {new Date(d + 'T00:00:00').getDate()}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Smart trigger breakdown */}
+        <section className="dash-card overflow-hidden">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title">
+              <Zap className="w-4 h-4" strokeWidth={1.8} />
+              Smart Trigger Breakdown
+            </h2>
+            <span className="dash-card-meta">{triggers.length} fired</span>
+          </div>
+          <div className="p-5 md:p-6">
+            {Object.keys(triggerBreakdown).length === 0 ? (
+              <div className="dash-empty h-36">
+                <span className="dash-empty-icon">
+                  <Zap className="w-[18px] h-[18px]" strokeWidth={1.8} />
+                </span>
+                No triggers fired yet
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {Object.entries(triggerBreakdown)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([key, count]) => {
+                    const pct = Math.round((count / triggers.length) * 100);
+                    return (
+                      <div key={key}>
+                        <div className="flex justify-between text-sm mb-1.5">
+                          <span className="font-medium text-[#090d1c]">{triggerLabels[key] || key}</span>
+                          <span className="font-mono text-xs tabular-nums text-[#565068]">
+                            {count} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="dash-meter dash-meter-lake">
+                          <span style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Top pages */}
-        <div className="bg-white rounded-xl p-6 border border-gray-100 lg:col-span-2">
-          <h2 className="font-semibold text-gray-900 mb-4">Top Pages Where Users Ask for Help</h2>
+        <section className="dash-card lg:col-span-2 overflow-hidden">
+          <div className="dash-card-head">
+            <h2 className="dash-card-title">
+              <MapPin className="w-4 h-4" strokeWidth={1.8} />
+              Top Pages Where Users Ask for Help
+            </h2>
+            <span className="dash-card-meta">Top {topPages.length || 5}</span>
+          </div>
           {topPages.length === 0 ? (
-            <div className="text-center py-8 text-gray-400 text-sm">
+            <div className="dash-empty">
+              <span className="dash-empty-icon">
+                <MapPin className="w-[18px] h-[18px]" strokeWidth={1.8} />
+              </span>
               No page data yet
             </div>
           ) : (
-            <div className="divide-y divide-gray-50">
-              {topPages.map(([path, count]) => {
+            <div className="divide-y divide-[rgba(15,23,42,0.07)] px-5 md:px-6">
+              {topPages.map(([path, count], i) => {
                 const maxP = topPages[0][1];
                 return (
-                  <div key={path} className="py-3 flex items-center gap-4">
-                    <span className="text-sm font-mono text-gray-600 min-w-0 flex-1 truncate">
-                      {path}
+                  <div key={path} className="py-3.5 flex items-center gap-3 md:gap-4">
+                    <span className="font-mono text-[11px] tabular-nums text-[#7a7690] w-5">
+                      {String(i + 1).padStart(2, '0')}
                     </span>
-                    <div className="w-32 h-2 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-brand-400 rounded-full"
-                        style={{ width: `${(count / maxP) * 100}%` }}
-                      />
+                    <span className="text-[13px] font-mono text-[#090d1c] min-w-0 flex-1 truncate">{path}</span>
+                    <div className="dash-meter w-20 sm:w-32 flex-shrink-0">
+                      <span style={{ width: `${(count / maxP) * 100}%` }} />
                     </div>
-                    <span className="text-sm text-gray-500 w-8 text-right">{count}</span>
+                    <span className="font-mono text-sm tabular-nums text-[#090d1c] w-8 text-right">{count}</span>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -1,9 +1,9 @@
 .mz-live {
-  --paper: #f5f6fa;
-  --line: #dfe3ed;
-  --ink: #18243c;
-  --muted: #59667c;
-  --purple: #5737c5;
+  --paper: #f5f5f5;
+  --line: rgba(15, 23, 42, 0.12);
+  --ink: #090d1c;
+  --muted: #565068;
+  --purple: #090d1c;
   --teal: #086d62;
   color: var(--ink);
   background: var(--paper);
@@ -60,7 +60,7 @@
 }
 .mz-live button:hover:not(:disabled),
 .mz-live a:hover {
-  background: #eeedf9;
+  background: #f1f1f4;
 }
 .mz-frame {
   width: min(1130px, 92%);
@@ -139,7 +139,7 @@
   font-size: 13px;
 }
 .mz-langs button[aria-pressed='true'] {
-  background: #ede9ff;
+  background: #ececf0;
   color: var(--purple);
 }
 .mz-label {
@@ -296,8 +296,8 @@
   background: #fff2d9;
 }
 .desk-rows button:nth-child(3) span {
-  color: #463a99;
-  background: #eeeaff;
+  color: #090d1c;
+  background: #f1f1f4;
 }
 .desk-rows small {
   display: block;
@@ -382,9 +382,9 @@
   position: sticky;
   top: 16px;
   padding: 22px;
-  background: linear-gradient(140deg, #f2efff, #ebe7ff);
-  border-color: #d9d1fb;
-  color: #241752;
+  background: linear-gradient(160deg, #161c32, #090d1c);
+  border-color: #2a3148;
+  color: #f4f1ea;
 }
 .mz-guide-name {
   font-size: 18px;
@@ -393,7 +393,7 @@
 }
 .mz-guide-name span {
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #e2dbff;
+  box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.35);
   width: 32px;
   height: 32px;
 }
@@ -405,19 +405,19 @@
 .mz-tasks button,
 .mz-controls button {
   background: white;
-  color: #422ca0;
+  color: #090d1c;
 }
 .mz-tasks button {
   padding: 16px 13px;
   gap: 10px;
   justify-content: flex-start;
   text-align: left;
-  border: 1px solid #ded9fb;
+  border: 1px solid #343c58;
 }
 .mz-tasks button:hover:not(:disabled),
 .mz-controls button:hover:not(:disabled) {
-  background: #f9f8ff;
-  box-shadow: 0 0 0 2px #aa97ed;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px #f5b301;
 }
 .mz-tasks button > svg:last-child {
   margin-left: auto;
@@ -436,10 +436,10 @@
   height: 5px;
   border-radius: 3px;
   flex: 1;
-  background: #d7cef8;
+  background: rgba(9, 13, 28, 0.1);
 }
 .mz-progress .filled {
-  background: #6340d4;
+  background: #0f9d8c;
 }
 .mz-live .mz-copy {
   font-size: 21px;
@@ -487,8 +487,8 @@
 .desk button[data-mz-focus] {
   box-shadow:
     0 0 0 2px white,
-    0 0 0 5px #6847dc,
-    0 0 0 9px #dcd5ff80;
+    0 0 0 5px #f5b301,
+    0 0 0 9px rgba(245, 179, 1, 0.35);
   scroll-margin-block: 24px;
 }
 .mz-cursor {
@@ -498,7 +498,7 @@
   pointer-events: none;
   z-index: 100;
   transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
-  filter: drop-shadow(0 3px 3px #31178c42);
+  filter: drop-shadow(0 3px 3px rgba(9, 13, 28, 0.26));
 }
 .mz-live .mz-cursor svg {
   width: 34px;
@@ -749,8 +749,8 @@
 .mt-tutor {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #d6cef4;
-  color: #2b2152;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  color: #090d1c;
   min-width: 0;
 }
 .mt-tutor.mt-start {
@@ -762,14 +762,14 @@
   grid-template-columns: minmax(0, 1fr) 44px 44px;
   align-items: center;
   border-radius: 13px;
-  border: 1px solid #afa0e5;
-  box-shadow: 0 2px 5px #422ca006;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 5px rgba(9, 13, 28, 0.03);
   background: white;
   padding: 4px;
 }
 .mt-input:focus-within {
-  border-color: #6540dc;
-  box-shadow: 0 0 0 3px #6540dc20;
+  border-color: #090d1c;
+  box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.35);
 }
 .mt-input input {
   padding: 9px 6px;
@@ -793,7 +793,7 @@
   background: var(--purple);
 }
 .mt-tutor .mt-send:hover:not(:disabled) {
-  background: #4126a3;
+  background: #1a2138;
 }
 .mt-tutor .mt-mic {
   color: var(--purple);
@@ -822,7 +822,7 @@
 .mt-privacy {
   font-size: 12px;
   line-height: 1.4;
-  color: #514873;
+  color: #565068;
 }
 .mt-privacy {
   display: block;
@@ -830,7 +830,7 @@
 }
 .mt-tutor .mt-links button {
   padding: 5px 0;
-  color: #473291;
+  color: #090d1c;
   font-size: 13px;
   gap: 5px;
 }
@@ -849,7 +849,7 @@
   padding: 10px 14px 12px;
   margin: 0 0 12px;
   background: #fff;
-  border: 1px solid #d4caf6;
+  border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 12px;
   font-size: 15px;
   line-height: 1.5;
@@ -875,8 +875,8 @@
 .mt-answer a,
 .mt-answer .mt-option {
   padding: 7px 9px;
-  background: #f2efff;
-  color: #452599;
+  background: #f1f1f4;
+  color: #090d1c;
   font-size: 13px;
 }
 .mt-answer .mt-option {
@@ -922,4 +922,37 @@
     width: 14px;
     height: 14px;
   }
+}
+
+/* Hanki restyle: night-indigo guide panel and tactile controls. */
+.mz-coach {
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 40px -20px rgba(9, 13, 28, 0.5);
+}
+.mz-coach :is(p, small, .mz-progress) {
+  color: #c9c5d8;
+}
+.mz-coach .mz-guide-name {
+  color: #f4f1ea;
+}
+.mz-tasks button,
+.mz-controls button {
+  background: #161c32;
+  color: #f4f1ea;
+  border-radius: 12px;
+}
+.mz-tasks button:hover:not(:disabled),
+.mz-controls button:hover:not(:disabled) {
+  background: #1a2138;
+}
+.mt-tutor .mt-send,
+.mt-tutor .mt-send:hover:not(:disabled) {
+  color: #1a1300;
+  background: linear-gradient(180deg, #ffd44d 0%, #f5b301 55%, #e5a300 100%);
+}
+.mz-word span,
+.mz-guide-name span {
+  background: #090d1c;
 }

@@ -1,55 +1,49 @@
 import Link from 'next/link';
-import { LayoutDashboard, BookOpen, BarChart2, Settings, ExternalLink, Download, Clapperboard, Plug } from 'lucide-react';
-
-const nav = [
-  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { href: '/dashboard/enterprise', label: 'Organizations', icon: Plug },
-  { href: '/dashboard/studio', label: 'Studio', icon: Clapperboard },
-  { href: '/dashboard/knowledge', label: 'Knowledge Base', icon: BookOpen },
-  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart2 },
-  { href: '/dashboard/install', label: 'Share lessons', icon: Download },
-  { href: '/dashboard/settings', label: 'Settings', icon: Settings },
-];
+import { ExternalLink, ArrowUpLeft } from 'lucide-react';
+import { MuongozoLogo } from '@/components/MuongozoLogo';
+import DashboardNav from './DashboardNav';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div lang="en" className="flex flex-col md:flex-row h-screen bg-gray-50">
+    <div lang="en" className="dash-shell dot-canvas flex flex-col md:flex-row h-screen">
       {/* Sidebar */}
-      <aside className="md:w-56 bg-white border-r border-gray-100 flex flex-col">
-        <div className="hidden md:block p-4 border-b border-gray-100">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-xs">
-              M
-            </div>
-            <span className="font-semibold text-gray-900 text-sm">Muongozo</span>
+      <aside className="dash-side md:w-60 md:flex-shrink-0 flex flex-col">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-5 md:border-b md:border-[rgba(15,23,42,0.08)]">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0" aria-label="Muongozo home">
+            <MuongozoLogo size={32} className="dash-mark flex-shrink-0" />
+            <span className="flex flex-col leading-tight min-w-0">
+              <span className="font-semibold text-[15px] tracking-[-0.02em] text-[#090d1c]">Muongozo</span>
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#565068] whitespace-nowrap">
+                Hanki Technologies
+              </span>
+            </span>
+          </Link>
+          <Link href="/embed" target="_blank" className="btn pill-silver btn-sm md:hidden">
+            <ExternalLink className="w-3 h-3" />
+            Preview
           </Link>
         </div>
-        <nav className="flex md:block overflow-x-auto flex-1 p-3 md:space-y-0.5">
-          {nav.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex whitespace-nowrap items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors"
-            >
-              <Icon className="w-4 h-4 flex-shrink-0" />
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden md:block p-3 border-t border-gray-100">
-          <Link
-            href="/embed"
-            target="_blank"
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-brand-600 hover:bg-brand-50 transition-colors font-medium"
-          >
+        <DashboardNav />
+        <div className="dash-side-foot hidden md:flex flex-col gap-3 p-3">
+          <Link href="/embed" target="_blank" className="btn pill-silver btn-md w-full">
             <ExternalLink className="w-3.5 h-3.5" />
             Preview Widget
           </Link>
+          <div className="flex items-center justify-between px-1.5">
+            <span className="dash-status">Private preview</span>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#565068] hover:text-[#090d1c]"
+            >
+              <ArrowUpLeft className="w-3 h-3" />
+              Site
+            </Link>
+          </div>
         </div>
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-auto">{children}</main>
+      <main className="flex-1 min-w-0 overflow-auto">{children}</main>
     </div>
   );
 }

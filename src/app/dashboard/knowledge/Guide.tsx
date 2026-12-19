@@ -44,17 +44,17 @@ export function Guide({ target, stop }: { target: keyof typeof prompts; stop: ()
   return (
     <aside
       lang={english ? 'en' : 'sw'}
-      className="sticky top-0 z-10 mb-5 flex items-center gap-3 rounded-xl bg-indigo-50 text-indigo-900 p-4 border border-indigo-200"
+      className="dash-guide sticky top-2 z-10 mb-5 flex items-center gap-3 px-4 py-3.5"
     >
-      <MousePointer2 className="shrink-0" size={20} />
-      <div className="flex-1 text-sm" role="status">
+      <MousePointer2 className="shrink-0 text-[#3ddec8]" size={20} />
+      <div className="flex-1 text-sm leading-relaxed" role="status">
         <strong>Muongozo</strong>
         <p id="guide-copy">{prompts[target][english ? 1 : 0]}</p>
       </div>
-      <button className="min-h-11 underline" onClick={() => setEnglish(!english)}>
+      <button className="btn pill-silver btn-sm" onClick={() => setEnglish(!english)} aria-label={english ? 'Badili kwenda Kiswahili' : 'Switch to English'}>
         {english ? 'SW' : 'EN'}
       </button>
-      <button className="p-2" aria-label={english ? 'Close guide' : 'Funga mwongozo'} onClick={stop}>
+      <button className="grid h-9 w-9 place-items-center rounded-full text-[#b7b3c9] hover:bg-white/10 hover:text-white" aria-label={english ? 'Close guide' : 'Funga mwongozo'} onClick={stop}>
         <X size={20} />
       </button>
     </aside>
