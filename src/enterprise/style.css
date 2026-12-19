@@ -1,6 +1,8 @@
 .en-app {
-  background: #f4f6fa;
-  color: #19283e;
+  background: #f5f5f5;
+  background-image: radial-gradient(rgba(9, 13, 28, 0.12) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: #090d1c;
   min-height: 100vh;
   font:
     15px/1.5 system-ui,
@@ -33,7 +35,7 @@
 }
 .en-app header {
   padding-bottom: 22px;
-  border-bottom: 1px solid #dbe1ed;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
 }
 .en-app h1 {
   font-size: clamp(28px, 4vw, 42px);
@@ -177,7 +179,7 @@
 .en-card,
 .en-secret {
   background: white;
-  border: 1px solid #dbe1ed;
+  border: 1px solid rgba(15, 23, 42, 0.1);
   padding: clamp(15px, 2.1vw, 26px);
   margin-bottom: 18px;
   min-width: 0;
@@ -208,7 +210,7 @@
   background: #18283d;
 }
 .en-app details {
-  border-top: 1px solid #dbe1ed;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
   margin-top: 16px;
   padding-top: 10px;
 }
@@ -349,7 +351,7 @@
   margin: 16px 0;
   padding: 18px;
   border-left: 3px solid var(--accent);
-  background: #f3f1fc;
+  background: #fffbf4;
 }
 .en-warning {
   background: #fff5df;
@@ -363,7 +365,7 @@
   margin-top: 12px;
 }
 .en-proposal {
-  border-bottom: 1px solid #d5d5e3;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.09);
   padding: 9px 0;
 }
 .en-teach small {
@@ -441,7 +443,7 @@
 }
 .en-stats .en-card {
   padding: 15px 18px;
-  border-top: 1px solid #dbe1ed;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
 }
 .en-stats b {
   display: block;
@@ -619,7 +621,7 @@
 .ms-rehearse {
   margin: 14px 0;
   background: #fff;
-  border: 1px solid #dbe1ed;
+  border: 1px solid rgba(15, 23, 42, 0.1);
   border-left: 4px solid var(--accent);
   padding: 16px;
 }
@@ -702,4 +704,82 @@
   .en-app header {
     gap: 12px;
   }
+}
+
+/* Hanki restyle: window-framed cards and glossy tactile pills. */
+.en-app button {
+  border-radius: 999px;
+  border-color: rgba(9, 13, 28, 0.18);
+  background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 65%, #e7e9ee 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(9, 13, 28, 0.06);
+  color: #090d1c;
+  padding-inline: 16px;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+.en-app button:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 65%, #eef0f4 100%);
+  transform: translateY(-1px);
+}
+.en-app button.en-primary,
+.en-app button.en-primary:hover {
+  background: linear-gradient(180deg, #ffd44d 0%, #f5b301 55%, #e5a300 100%);
+  border-color: rgba(138, 98, 0, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 6px rgba(245, 179, 1, 0.28);
+  color: #1a1300;
+  filter: none;
+}
+.en-app button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #232b46 0%, #161c32 60%, #10162b 100%);
+  border-color: #343c58;
+  color: #f4f1ea;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.en-app nav button {
+  box-shadow: none;
+  background: transparent;
+  border-color: transparent;
+}
+.en-app nav button:hover {
+  background: rgba(9, 13, 28, 0.05);
+  transform: none;
+}
+.en-app button:disabled:hover {
+  transform: none;
+}
+.en-app :is(button, a, summary, input, textarea, select):focus-visible {
+  outline: 2px solid #f5b301;
+  outline-offset: 2px;
+}
+.en-app :is(input, textarea, select):not([type='radio']):not([type='checkbox']):not([type='color']) {
+  border-radius: 10px;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+.en-app section,
+.en-card {
+  border-radius: 14px;
+}
+.en-word span {
+  border-radius: 11px;
+  background: #090d1c;
+  box-shadow: inset 0 -3px 0 #f5b301;
+}
+.en-teach {
+  border-radius: 0 12px 12px 0;
+  border-left-color: #f5b301;
+}
+.en-app a {
+  color: #090d1c;
+}
+.en-app a:hover {
+  background: rgba(9, 13, 28, 0.05);
+  border-radius: 999px;
+}
+.en-colors label {
+  border-radius: 8px;
 }

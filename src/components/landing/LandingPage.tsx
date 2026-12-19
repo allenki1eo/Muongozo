@@ -754,7 +754,7 @@ export default function LandingPage() {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
               <Link
-                href="/dashboard"
+                href="/dashboard" prefetch={false}
                 className="btn pill-night btn-lg"
               >
                 {t(lang, workplaceCopy.tertiaryCta)}
@@ -888,7 +888,7 @@ export default function LandingPage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="hover:text-[#090d1c]">
+                  <Link href="/dashboard" prefetch={false} className="hover:text-[#090d1c]">
                     Operator Dashboard
                   </Link>
                 </li>
